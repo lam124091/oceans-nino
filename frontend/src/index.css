@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #374151 inset !important; /* màu nền ô input (ví dụ bg-gray-700) */
+  -webkit-text-fill-color: #ffffff !important; /* màu chữ trắng */
+  transition: background-color 5000s ease-in-out 0s;
+}

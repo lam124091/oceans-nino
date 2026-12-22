@@ -1,17 +1,15 @@
-import bcrypt from "bcryptjs";
 import crypto from "crypto";
-
-import Account from "../models/account.model.js";
-import User from "../models/user.model.js";
-
-import generateTokenAndSetCookie from "../utils/generateTokenAndSetCookie.js";
+import bcrypt from "bcryptjs";
 
 import {
-  sendVerificationEmail,
-  sendWelcomeEmail,
   sendPasswordResetEmail,
   sendResetPasswordSuccessEmail,
+  sendVerificationEmail,
+  sendWelcomeEmail,
 } from "../mail/emails.js";
+import Account from "../models/account.model.js";
+import User from "../models/user.model.js";
+import generateTokenAndSetCookie from "../utils/generateTokenAndSetCookie.js";
 
 const checkAuth = async (req, res) => {
   try {
