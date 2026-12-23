@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
 // import { Toaster } from "react-hot-toast";
+
+import LogInPage from "./features/auth/pages/LogInPage.jsx";
 import SignUpPage from "./features/auth/pages/SignUpPage.jsx";
 import AuthLayout from "./layouts/AuthLayout";
 
@@ -20,7 +22,7 @@ function App() {
         path="/log-in"
         element={
           <AuthLayout>
-            <h1 className="text-white text-2xl">login</h1>
+            <LogInPage />
           </AuthLayout>
         }
       />
