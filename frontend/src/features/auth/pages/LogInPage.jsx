@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Loader, Lock, Mail } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import Input from "../components/Input";
 import { useAuthStore } from "../store/authStore";
@@ -12,10 +12,21 @@ const LogInPage = () => {
 
   const { logIn, isLoading, error } = useAuthStore(); // Assuming you have a logIn function in your auth store
 
+  const navigate = useNavigate();
+
   const handleLogIn = async (e) => {
-    // Trong lonIn đã xử lý trycatch rồi
     e.preventDefault();
-    await logIn(email, password);
+    try {
+      await logIn(email, password);
+      navigate("/");
+    } catch (error) {
+      if (
+        error.response?.status === 403 &&
+        error.response?.data?.code === "EMAIL_NOT_VERIFIED"
+      ) {
+        navigate("/verify-email", { state: { email } });
+      }
+    }
   };
 
   return (

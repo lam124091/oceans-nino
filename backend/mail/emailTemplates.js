@@ -273,3 +273,11 @@ export {
   PASSWORD_RESET_REQUEST_TEMPLATE,
   PASSWORD_RESET_SUCCESS_TEMPLATE,
 };
+// Còn {{company_name}} trong email template không hề liên quan đến {} trong JSX?
+
+// PASSWORD_RESET_SUCCESS_TEMPLATE chỉ là một chuỗi văn bản (string) bình thường.
+// Cố tình gõ {{company_name}} làm ký hiệu đánh dấu (placeholder)
+// để sau đó dùng hàm .replaceAll("{{company_name}}", "Ocean's Nino") tìm và thay thế chuỗi đó thôi.
+// Sở dĩ người ta hay dùng 2 dấu ngoặc {{ }} là theo thói quen của các template engine (như Handlebars, Mustache)
+// để tránh bị trùng với dấu { } của CSS hoặc JS nằm sẵn trong chuỗi HTML.
+// Đổi thành [COMPANY_NAME] hay @@@TEN_CONG_TY@@@ rồi .replaceAll() vẫn chạy bình thường.

@@ -20,7 +20,7 @@ const SignUpPage = () => {
 
     try {
       await signUp(email, password, name);
-      navigate("/verify-email");
+      navigate("/verify-email", { state: { email } }); // truyền luôn email để làm resend OTP k bị thiếu email
     } catch (error) {
       console.log(error);
     }

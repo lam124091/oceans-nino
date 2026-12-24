@@ -83,9 +83,6 @@ const signUp = async (req, res) => {
       throw userError;
     }
 
-    // III. Tạo token (JWT) và đặt vào cookie (JWT cookie) bằng account._id
-    generateTokenAndSetCookie(res, account._id);
-
     // IV. Gửi mail xác thực email
     // Nếu cố tình không đợi (không await) mà chạy res 200 về cho client mà thực tế k gửi dc mail thì kq trả về và kq thực tế sẽ khác nhau
     await sendVerificationEmail(email, emailVerificationOtp);
@@ -190,7 +187,10 @@ const verifyEmail = async (req, res) => {
     account.emailVerificationOtpExpiresAt = undefined;
     await account.save();
 
-    // III. Tìm tên User tương ứng để truyền vào email chào mừng
+    // III. Tạo token và đặt vào cookie (lúc này mới chính thức cho đăng nhập)
+    generateTokenAndSetCookie(res, account._id);
+
+    // IV. Tìm tên User tương ứng để truyền vào email chào mừng
     const user = await User.findOne({ accountId: account._id });
     await sendWelcomeEmail(account.email, user?.name);
 
@@ -198,6 +198,7 @@ const verifyEmail = async (req, res) => {
       success: true,
       message: "Email verified successfully. Welcome to BALLER CONNECT!",
       account,
+      user, // trả luôn user cho frontend tiện hiển thị giống bên logIn
       // account: {
       //   ...account.toObject(), // Chuyển obj mongoose thành plain JS obj rồi spread để bóc tách từng prop của obj này ra cho vào obj mới
       //   password: undefined, // Không gửi password về client
@@ -216,24 +217,43 @@ const logIn = async (req, res) => {
   const { email, password: rawPassword } = req.body; // email = req.body.email; rawPassword = req.body.password;
 
   try {
-    // Account.findOne({ email: email })
+    // 1. Kiểm tra xem có account với email này không, nếu có thì lấy luôn password lên Server để tí kiểm tra psw Account.findOne({ email: email })
     // email 1 là tên field trong MongoDB, email 2 là biến email lấy từ req.body
     const account = await Account.findOne({ email }).select("+password");
 
     if (!account)
-      return res.status(400).json({
+      return res.status(401).json({
         success: false,
         message: "Invalid email or password",
       });
 
+    // 2. Nếu có account với email này thì kiểm tra tiếp psw xem có đúng không
     const isPasswordValid = await bcrypt.compare(rawPassword, account.password);
 
     if (!isPasswordValid)
       return res
-        .status(400)
+        .status(401)
         .json({ success: false, message: "Invalid email or password" });
 
-    // Đúng hết rồi thì cho đăng nhập, tao token đặt trong Cookie
+    // 3. Xác thực người dùng xong thì kiểm tra xem email đã xác thực chưa
+    if (!account.isEmailVerified) {
+      return res.status(403).json({
+        success: false,
+        code: "EMAIL_NOT_VERIFIED", // Phân biệt với 403 banned account, 403 chưa đủ quyền truy cập (role)
+        message: "Email not verified. Please verify your email first.",
+      });
+    }
+
+    // 4. Nếu đúng hết thì kiểm tra xem account có bị khóa không -> Chắc đưa lên đầu đi
+    // if (account.isLocked) {
+    //   return res.status(403).json({
+    //     success: false,
+    //     message:
+    //       "Your account has been locked. Please contact support for assistance.",
+    //   });
+    // }
+
+    // 5. Nếu đúng hết thì cho đăng nhập, tao token từ chính account._id của thằng đang muon đăng nhập và đặt trong Cookie
     generateTokenAndSetCookie(res, account._id);
 
     // Set lại value cho thời điểm đăng nhập lần cuối là ngay bây giờ
@@ -309,7 +329,7 @@ const forgotPassword = async (req, res) => {
 };
 
 const resetPassword = async (req, res) => {
-  // Lấy vẽ xác nhận và mật khẩu muốn đổi gửi lên
+  // Lấy vé xác nhận và mật khẩu muốn đổi gửi lên
   // Lấy token từ URL params (reset-password/:token)
   // params là một thuộc tính của req (req.params) chứa các tham số trong URL (params cũng là obj chứa các tham số)
   // ví dụ: /reset-password/abc123 thì req.params = { accessToken: "abc123" }

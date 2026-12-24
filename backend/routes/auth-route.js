@@ -1,15 +1,14 @@
 import express from "express";
 
 import {
+  checkAuth,
+  forgotPassword,
+  logIn,
+  logOut,
+  resetPassword,
   signUp,
   verifyEmail,
-  logIn,
-  checkAuth,
-  logOut,
-  forgotPassword,
-  resetPassword,
 } from "../controllers/authController.js";
-
 import verifyToken from "../middleware/verifyToken.js";
 
 const router = express.Router();

@@ -1,10 +1,11 @@
-import nodemailer from "nodemailer";
 import dotenv from "dotenv";
+import nodemailer from "nodemailer";
 
 dotenv.config();
 
 const transporter = nodemailer.createTransport({
-  service: "gmail", // Sử dụng dịch vụ Gmail để gửi email tự động điền host = "smtp.gmail.com" và port = 465
+  // Sử dụng dịch vụ Gmail để gửi email tự động điền host = "smtp.gmail.com" và port = 465
+  service: "gmail",
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,

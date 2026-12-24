@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+
 import addressSchema from "./address.model.js";
 
 const userSchema = new mongoose.Schema(

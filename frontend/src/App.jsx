@@ -1,40 +1,27 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Toaster } from "react-hot-toast";
 
-// import { Toaster } from "react-hot-toast";
-
-import LogInPage from "./features/auth/pages/LogInPage.jsx";
-import SignUpPage from "./features/auth/pages/SignUpPage.jsx";
-import AuthLayout from "./layouts/AuthLayout";
+import LoadingSpinner from "./components/LoadingSpinner.jsx";
+import { useAuthStore } from "./features/auth/store/authStore.js";
+import AppRoutes from "./routes/AppRoutes.jsx";
 
 function App() {
+  const { isCheckingAuth, checkAuth, isAuthenticated, user } = useAuthStore();
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+  if (isCheckingAuth) return <LoadingSpinner />;
+
+  console.log("user", user);
+  console.log("isAuthenticated", isAuthenticated);
+
   return (
-    <Routes>
-      <Route path="/" element={<h1 className="text-2xl">home</h1>} />
-      <Route
-        path="/sign-up"
-        element={
-          <AuthLayout>
-            <SignUpPage />
-          </AuthLayout>
-        }
-      />
-      <Route
-        path="/log-in"
-        element={
-          <AuthLayout>
-            <LogInPage />
-          </AuthLayout>
-        }
-      />
-      <Route
-        path="/verify-email"
-        element={
-          <AuthLayout>
-            <h1 className="text-white text-2xl">verify email</h1>
-          </AuthLayout>
-        }
-      />
-    </Routes>
+    <>
+      <AppRoutes />
+      <Toaster />
+    </>
   );
 }
 
