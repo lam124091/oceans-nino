@@ -5,7 +5,7 @@ import { useAuthStore } from "../features/auth/store/authStore";
 const RedirectAuthenticatedUser = ({ children }) => {
   const { isAuthenticated, account } = useAuthStore();
 
-  if (isAuthenticated && account?.isEmailVerified) {
+  if (isAuthenticated && account?.status === "active") {
     return <Navigate to="/" replace />;
   }
 

@@ -23,14 +23,10 @@ const accountSchema = new mongoose.Schema(
       required: true,
       select: false, // Mặc định không trả về khi query (find, findOne, findById)
     },
-    isEmailVerified: {
-      type: Boolean,
-      default: false,
-    },
     status: {
       type: String,
       enum: ["pending", "active", "suspended", "banned"],
-      default: "active", // Tạm để active để không vướng logic của tutorial
+      default: "pending",
     },
     roleId: {
       type: mongoose.Schema.Types.ObjectId,

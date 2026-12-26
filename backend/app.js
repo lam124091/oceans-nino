@@ -6,6 +6,9 @@ import express from "express"; // const express = require("express"); nếu là 
 import connectDB from "./config/db.config.js";
 import authRoutes from "./routes/auth-route.js"; // export default nên import dùng tên gì cũng được
 
+import courtRoutes from "./routes/court-route.js";
+import playerRoutes from "./routes/player-route.js";
+
 dotenv.config(); // Load biến môi trường .env vào process.env (là một object chứa các biến môi trường của hệ thống)
 
 const app = express(); // biến tc app đag tc đến kq trả về của hàm createApplication (là 1 obj có các method và thuộc tính của app Express)
@@ -24,6 +27,8 @@ app.use(cookieParser()); // parse Cookie: token=eyJ...; theme=dark thành req.co
 
 // Routes
 app.use("/api/auth", authRoutes);
+// app.use("/api/players", playerRoutes);
+// app.use("/api/courts", courtRoutes);
 
 // connectDB() xong trước rồi mới mở server lắng nghe req từ client
 connectDB().then(() => {

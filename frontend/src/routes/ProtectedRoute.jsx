@@ -11,8 +11,12 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/log-in" replace />;
   }
 
-  if (!account?.isEmailVerified) {
+  if (account?.status === "pending") {
     return <Navigate to="/verify-email" replace />;
+  }
+
+  if (account?.status !== "active") {
+    return <Navigate to="/log-in" replace />;
   }
 
   return children;
