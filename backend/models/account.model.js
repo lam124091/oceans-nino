@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+import { ACCOUNT_STATUSES } from "../constants/enums.js";
+
 const hideSensitiveFields = (_, ret) => {
   delete ret.password; // Luôn ẩn dù dev hay prod cũng không cần nhìn chuỗi hash
   // delete ret.emailVerificationOtp;
@@ -25,7 +27,7 @@ const accountSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["pending", "active", "suspended", "banned"],
+      enum: ACCOUNT_STATUSES,
       default: "pending",
     },
     roleId: {

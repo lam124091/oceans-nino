@@ -24,4 +24,4 @@ const contactInfoSchema = new mongoose.Schema(
   { _id: false },
 );
 
-export { contactInfoSchema };
+export default contactInfoSchema;

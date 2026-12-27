@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
-import contactInfoSchema from "./contact-info.model.js";
+import { BOOKING_STATUSES, BOOKING_TYPES } from "../constants/enums.js";
+import contactInfoSchema from "./schemas/contact-info.schema.js";
 
 const bookingSchema = new mongoose.Schema(
   {
@@ -17,7 +18,7 @@ const bookingSchema = new mongoose.Schema(
     // Mục đích thuê sân (dùng 1 API đặt sân duy nhất)
     type: {
       type: String,
-      enum: ["CASUAL", "PRACTICE", "MATCH"],
+      enum: BOOKING_TYPES,
       default: "CASUAL",
       required: true,
     },
@@ -57,6 +58,24 @@ const bookingSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    // --- Snapshot mã giảm giá (để hóa đơn cũ không bị nhảy sai tiền khi Admin sửa/tắt mã) ---
+    promotionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Promotion",
+      default: null,
+    },
+    promotionCodeSnapshot: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: null,
+    },
+    discountAmount: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
+    // Tổng tiền cuối cùng phải trả (đã trừ discountAmount)
     totalPrice: {
       type: Number,
       required: true,
@@ -70,13 +89,7 @@ const bookingSchema = new mongoose.Schema(
     // Admin/Chủ sân duyệt trước khi mở thanh toán nên default là PENDING_APPROVAL
     status: {
       type: String,
-      enum: [
-        "PENDING_APPROVAL",
-        "PENDING_PAYMENT",
-        "CONFIRMED",
-        "CANCELLED",
-        "EXPIRED",
-      ],
+      enum: BOOKING_STATUSES,
       default: "PENDING_APPROVAL",
       required: true,
     },
@@ -85,6 +98,7 @@ const bookingSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // Người duyệt đơn (ref Account để sau này Court Owner dùng chung được)
     approvedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Account",
@@ -126,6 +140,8 @@ bookingSchema.virtual("durationHours").get(function () {
 bookingSchema.index({ courtId: 1, status: 1, startTime: 1, endTime: 1 });
 // Lịch sử đặt sân của người chơi
 bookingSchema.index({ bookedBy: 1, createdAt: -1 });
+// Đếm nhanh số lượt 1 người chơi đã dùng 1 mã giảm giá
+bookingSchema.index({ bookedBy: 1, promotionId: 1, status: 1 });
 // Kiểm tra nhanh đơn active trên trang Chi tiết buổi tập / kèo / trận đấu
 bookingSchema.index({ practiceId: 1, status: 1 });
 bookingSchema.index({ matchRequestId: 1, status: 1 });

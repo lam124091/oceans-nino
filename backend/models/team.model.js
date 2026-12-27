@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
 
-import addressSchema from "./address.model.js";
-import teamStatsSchema from "./team-stats.model.js";
+import { TEAM_STATUSES } from "../constants/enums.js";
+import addressSchema from "./schemas/address.schema.js";
+import teamStatsSchema from "./schemas/team-stats.schema.js";
 
 const teamSchema = new mongoose.Schema(
   {
@@ -34,7 +35,7 @@ const teamSchema = new mongoose.Schema(
     // Soft delete: giải tán đội chỉ đổi trạng thái để không gãy lịch sử ở Match
     status: {
       type: String,
-      enum: ["ACTIVE", "DISBANDED"],
+      enum: TEAM_STATUSES,
       default: "ACTIVE",
     },
     disbandedAt: {

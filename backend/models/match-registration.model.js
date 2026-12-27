@@ -1,5 +1,10 @@
 import mongoose from "mongoose";
 
+import {
+  MATCH_REGISTRATION_STATUSES,
+  MATCH_REGISTRATION_TYPES,
+} from "../constants/enums.js";
+
 const matchRegistrationSchema = new mongoose.Schema(
   {
     matchRequestId: {
@@ -15,7 +20,7 @@ const matchRegistrationSchema = new mongoose.Schema(
     // INVITED: Captain A chủ động mời; APPLIED: đội khác tự bấm đăng ký trên kèo PUBLIC
     type: {
       type: String,
-      enum: ["INVITED", "APPLIED"],
+      enum: MATCH_REGISTRATION_TYPES,
       required: true,
     },
     // Lưu playerId của người thực hiện (Captain A nếu INVITED, Captain đối thủ nếu APPLIED)
@@ -27,14 +32,7 @@ const matchRegistrationSchema = new mongoose.Schema(
     // type = INVITED khởi tạo là INVITED; type = APPLIED khởi tạo là JOINED
     status: {
       type: String,
-      enum: [
-        "INVITED",
-        "JOINED",
-        "CONFIRMED",
-        "DECLINED",
-        "NOT_SELECTED",
-        "CANCELLED",
-      ],
+      enum: MATCH_REGISTRATION_STATUSES,
       required: true,
     },
     // null khi hệ thống tự chuyển sang NOT_SELECTED hoặc CANCELLED

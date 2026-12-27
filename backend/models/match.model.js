@@ -1,6 +1,11 @@
 import mongoose from "mongoose";
 
-import resultSchema from "./result-schema.model.js";
+import {
+  MATCH_FORMATS,
+  MATCH_SKILL_LEVELS,
+  MATCH_STATUSES,
+} from "../constants/enums.js";
+import resultSchema from "./schemas/match-result.schema.js";
 
 const matchSchema = new mongoose.Schema(
   {
@@ -22,7 +27,7 @@ const matchSchema = new mongoose.Schema(
     // Bản chụp (snapshot) tại thời điểm chốt trận
     matchFormat: {
       type: String,
-      enum: ["3x3", "5x5"],
+      enum: MATCH_FORMATS,
       required: true,
     },
     startTime: {
@@ -45,18 +50,12 @@ const matchSchema = new mongoose.Schema(
     },
     skillLevel: {
       type: String,
-      enum: ["BEGINNER", "AMATEUR", "INTERMEDIATE", "ADVANCED"],
+      enum: MATCH_SKILL_LEVELS,
       default: "AMATEUR",
     },
     status: {
       type: String,
-      enum: [
-        "SCHEDULED",
-        "AWAITING_CONFIRMATION",
-        "COMPLETED",
-        "DISPUTED",
-        "CANCELLED",
-      ],
+      enum: MATCH_STATUSES,
       default: "SCHEDULED",
     },
     result: {
@@ -65,7 +64,7 @@ const matchSchema = new mongoose.Schema(
     },
     cancelledBy: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Player",
+      ref: "Account",
       default: null,
     },
     cancelReason: {

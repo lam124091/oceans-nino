@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
-import ratingStatsSchema from "./rating-stats.model.js";
+import { PLAYER_POSITIONS, PLAYER_SKILL_LEVELS } from "../constants/enums.js";
+import ratingStatsSchema from "./schemas/rating-stats.schema.js";
 
 const playerSchema = new mongoose.Schema(
   {
@@ -14,17 +15,17 @@ const playerSchema = new mongoose.Schema(
     // --- Chuyên môn & Thể hình ---
     primaryPosition: {
       type: String,
-      enum: ["PG", "SG", "SF", "PF", "C"],
+      enum: PLAYER_POSITIONS,
       default: null,
     },
     secondaryPosition: {
       type: String,
-      enum: ["PG", "SG", "SF", "PF", "C"],
+      enum: PLAYER_POSITIONS,
       default: null,
     },
     skillLevel: {
       type: String,
-      enum: ["NEWBIE", "CASUAL", "SEMI_PRO", "PRO"],
+      enum: PLAYER_SKILL_LEVELS,
       default: null,
     },
     heightCm: {

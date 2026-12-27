@@ -1,5 +1,10 @@
 import mongoose from "mongoose";
 
+import {
+  PRACTICE_STATUSES,
+  PRACTICE_VISIBILITIES,
+} from "../constants/enums.js";
+
 const practiceSchema = new mongoose.Schema(
   {
     teamId: {
@@ -60,13 +65,13 @@ const practiceSchema = new mongoose.Schema(
     },
     visibility: {
       type: String,
-      enum: ["TEAM_ONLY", "PUBLIC"],
+      enum: PRACTICE_VISIBILITIES,
       default: "TEAM_ONLY",
     },
     // SCHEDULED -> COMPLETED do hệ thống tự xử lý sau endTime; user chỉ thao tác CANCELLED
     status: {
       type: String,
-      enum: ["SCHEDULED", "COMPLETED", "CANCELLED"],
+      enum: PRACTICE_STATUSES,
       default: "SCHEDULED",
     },
   },

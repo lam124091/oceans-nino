@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-import scoreSubmissionSchema from "./score-submission.model.js";
+import scoreSubmissionSchema from "./score-submission.schema.js";
 
 const resultSchema = new mongoose.Schema(
   {

@@ -1,5 +1,11 @@
 import mongoose from "mongoose";
 
+import {
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES,
+  PAYMENT_TYPES,
+} from "../constants/enums.js";
+
 const paymentSchema = new mongoose.Schema(
   {
     bookingId: {
@@ -10,7 +16,7 @@ const paymentSchema = new mongoose.Schema(
     // Phân biệt đợt tiền: trả đủ 1 lần, tiền cọc 30%, hay phần còn lại 70%
     paymentType: {
       type: String,
-      enum: ["FULL", "DEPOSIT", "REMAINING"],
+      enum: PAYMENT_TYPES,
       default: "FULL",
       required: true,
     },
@@ -22,12 +28,12 @@ const paymentSchema = new mongoose.Schema(
     },
     method: {
       type: String,
-      enum: ["VNPAY", "MOMO", "COD"],
+      enum: PAYMENT_METHODS,
       required: true,
     },
     status: {
       type: String,
-      enum: ["PENDING", "PAID", "FAILED", "REFUNDED", "CANCELLED"],
+      enum: PAYMENT_STATUSES,
       default: "PENDING",
       required: true,
     },

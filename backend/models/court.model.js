@@ -1,7 +1,13 @@
 import mongoose from "mongoose";
 
-import addressSchema from "./address.model.js";
-import courtRatingStatsSchema from "./court-rating-stats.model.js";
+import {
+  COURT_ENVIRONMENTS,
+  COURT_REGIONS,
+  COURT_STATUSES,
+  MATCH_FORMATS,
+} from "../constants/enums.js";
+import addressSchema from "./schemas/address.schema.js";
+import courtRatingStatsSchema from "./schemas/court-rating-stats.schema.js";
 
 const courtImageSchema = new mongoose.Schema(
   {
@@ -46,18 +52,24 @@ const courtSchema = new mongoose.Schema(
       type: addressSchema,
       required: true,
     },
+    region: {
+      type: String,
+      enum: COURT_REGIONS,
+      required: true,
+    },
+
     images: {
       type: [courtImageSchema],
       default: [],
     },
     environment: {
       type: String,
-      enum: ["INDOOR", "OUTDOOR"],
+      enum: COURT_ENVIRONMENTS,
       required: true,
     },
     courtType: {
       type: String,
-      enum: ["3x3", "5x5"],
+      enum: MATCH_FORMATS,
       required: true,
     },
     pricePerHour: {
@@ -81,7 +93,7 @@ const courtSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["AVAILABLE", "MAINTENANCE", "INACTIVE"],
+      enum: COURT_STATUSES,
       default: "AVAILABLE",
     },
   },

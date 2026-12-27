@@ -1,15 +1,23 @@
 import mongoose from "mongoose";
 
-// Chỉ định đội đối thủ or đăng post tìm đối thủ or kết hợp cả 2 (DIRECT + PUBLIC)
+import {
+  MATCH_FORMATS,
+  MATCH_REQUEST_STATUSES,
+  MATCH_REQUEST_VISIBILITIES,
+  MATCH_SKILL_LEVELS,
+} from "../constants/enums.js";
+
+// Gộp chỉ định đội đối thủ và đăng post tìm đối thủ
+// Flow có thể 1 trong 2 hoặc kết hợp cả 2 (DIRECT + PUBLIC)
 const matchRequestSchema = new mongoose.Schema(
   {
-    // Đội đại diện tạo kèo (Captain hoặc đội phó) — chỉ có thể tạo kèo cho chính đội mình
+    // Đội đại diện tạo kèo
     teamId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Team",
       required: true,
     },
-    // Lưu vết người tạo (bây giờ là Cap)
+    // Lưu vết người tạo (Captain hoặc đội phó — chỉ có thể tạo kèo cho chính đội mình)
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Player",
@@ -18,12 +26,12 @@ const matchRequestSchema = new mongoose.Schema(
     // Đổi DIRECT -> PUBLIC KHÔNG hủy các lời mời INVITED đang chờ
     visibility: {
       type: String,
-      enum: ["DIRECT", "PUBLIC"],
+      enum: MATCH_REQUEST_VISIBILITIES,
       required: true,
     },
     matchFormat: {
       type: String,
-      enum: ["3x3", "5x5"],
+      enum: MATCH_FORMATS,
       required: true,
     },
     startTime: {
@@ -45,8 +53,9 @@ const matchRequestSchema = new mongoose.Schema(
       default: null,
     },
     skillLevel: {
+      // cái này giống team level bên team model chưa có
       type: String,
-      enum: ["BEGINNER", "AMATEUR", "INTERMEDIATE", "ADVANCED"],
+      enum: MATCH_SKILL_LEVELS,
       default: "AMATEUR",
     },
     note: {
@@ -62,14 +71,8 @@ const matchRequestSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["OPEN", "MATCHED", "EXPIRED", "CANCELLED"],
+      enum: MATCH_REQUEST_STATUSES,
       default: "OPEN",
-    },
-    // Gán khi kèo đã chốt tạo Match chính thức (luồng 1 bước)
-    matchId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Match",
-      default: null,
     },
   },
   {

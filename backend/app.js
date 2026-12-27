@@ -8,6 +8,7 @@ import authRoutes from "./routes/auth-route.js"; // export default nên import d
 
 import courtRoutes from "./routes/court-route.js";
 import playerRoutes from "./routes/player-route.js";
+import promotionRoute from "./routes/promotion-route.js";
 
 dotenv.config(); // Load biến môi trường .env vào process.env (là một object chứa các biến môi trường của hệ thống)
 
@@ -27,8 +28,9 @@ app.use(cookieParser()); // parse Cookie: token=eyJ...; theme=dark thành req.co
 
 // Routes
 app.use("/api/auth", authRoutes);
-// app.use("/api/players", playerRoutes);
-// app.use("/api/courts", courtRoutes);
+app.use("/api/players", playerRoutes);
+app.use("/api/courts", courtRoutes);
+app.use("/api/promotions", promotionRoute);
 
 // connectDB() xong trước rồi mới mở server lắng nghe req từ client
 connectDB().then(() => {

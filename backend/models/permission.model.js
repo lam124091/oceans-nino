@@ -1,6 +1,8 @@
 // models/Permission.js
 import mongoose from "mongoose";
 
+import { ROLE_SCOPES } from "../constants/enums.js";
+
 const permissionSchema = new mongoose.Schema(
   {
     code: {
@@ -17,7 +19,7 @@ const permissionSchema = new mongoose.Schema(
     },
     scope: {
       type: String,
-      enum: ["SYSTEM", "TEAM"],
+      enum: ROLE_SCOPES,
       required: true,
     },
   },

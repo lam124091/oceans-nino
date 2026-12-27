@@ -1,5 +1,10 @@
 import mongoose from "mongoose";
 
+import {
+  TEAM_REQUEST_STATUSES,
+  TEAM_REQUEST_TYPES,
+} from "../constants/enums.js";
+
 const teamRequestSchema = new mongoose.Schema(
   {
     teamId: {
@@ -18,7 +23,7 @@ const teamRequestSchema = new mongoose.Schema(
     // INVITE: Captain (hoặc đội phó) chủ động mời Player
     type: {
       type: String,
-      enum: ["JOIN_REQUEST", "INVITE"],
+      enum: TEAM_REQUEST_TYPES,
       required: true,
     },
     // Lưu playerId của người gửi lời mời khi type === "INVITE" (null nếu là JOIN_REQUEST)
@@ -35,7 +40,7 @@ const teamRequestSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["PENDING", "ACCEPTED", "REJECTED", "CANCELLED"],
+      enum: TEAM_REQUEST_STATUSES,
       default: "PENDING",
     },
     // Lưu playerId của người chấp nhận / từ chối / hủy (null nếu hệ thống tự hủy)

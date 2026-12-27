@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
-import addressSchema from "./address.model.js";
+import { USER_GENDERS } from "../constants/enums.js";
+import addressSchema from "./schemas/address.schema.js";
 
 const userSchema = new mongoose.Schema(
   {
@@ -32,7 +33,7 @@ const userSchema = new mongoose.Schema(
     },
     gender: {
       type: String,
-      enum: ["MALE", "FEMALE", "OTHER"],
+      enum: USER_GENDERS,
       default: null,
     },
     address: {

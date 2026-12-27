@@ -7,17 +7,12 @@ import {
   sendVerificationEmail,
   sendWelcomeEmail,
 } from "../mail/emails.js";
+import { ROLE_SCOPE, SYSTEM_ROLE_CODES } from "../constants/enums.js";
+import createServiceError from "../utils/createServiceError.js";
 import Account from "../models/account.model.js";
 import Player from "../models/player.model.js";
 import Role from "../models/role.model.js";
 import User from "../models/user.model.js";
-
-const createServiceError = (message, statusCode, code) => {
-  const error = new Error(message);
-  error.statusCode = statusCode;
-  if (code) error.code = code;
-  return error;
-};
 
 const checkAuth = async (accountId) => {
   const account = await Account.findById(accountId);
@@ -48,7 +43,10 @@ const signUp = async ({ email, password, name } = {}) => {
   }
 
   // 1. Lấy role PLAYER trước khi ghi DB (fail-fast nếu chưa chạy seed)
-  const playerRole = await Role.findOne({ code: "PLAYER", scope: "SYSTEM" });
+  const playerRole = await Role.findOne({
+    code: SYSTEM_ROLE_CODES.PLAYER,
+    scope: ROLE_SCOPE.SYSTEM,
+  });
   if (!playerRole) {
     throw createServiceError(
       "System role PLAYER not found. Please run seedRbac.js first.",

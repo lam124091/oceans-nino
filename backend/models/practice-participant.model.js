@@ -1,5 +1,10 @@
 import mongoose from "mongoose";
 
+import {
+  PRACTICE_PARTICIPANT_STATUSES,
+  PRACTICE_PARTICIPANT_TYPES,
+} from "../constants/enums.js";
+
 const practiceParticipantSchema = new mongoose.Schema(
   {
     practiceId: {
@@ -14,13 +19,13 @@ const practiceParticipantSchema = new mongoose.Schema(
     },
     participantType: {
       type: String,
-      enum: ["TEAM_MEMBER", "GUEST"],
+      enum: PRACTICE_PARTICIPANT_TYPES,
       required: true,
     },
     // tham gia thì status = "JOINED", từ chối hoặc k bấm hoặc bấm xong hủy thì status = "DECLINED"
     status: {
       type: String,
-      enum: ["JOINED", "DECLINED"],
+      enum: PRACTICE_PARTICIPANT_STATUSES,
       required: true,
     },
   },

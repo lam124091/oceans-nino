@@ -1,0 +1,564 @@
+/* ===== 4 PROMO CARDS ===== */
+.home-promo-section {
+  padding: 14px 0 38px;
+}
+
+.home-promo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.home-promo-card {
+  position: relative;
+  padding: 18px 16px 16px;
+  border-radius: 14px;
+  color: #ffffff;
+  overflow: visible;
+  margin-top: 12px;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+  cursor: pointer;
+}
+
+.home-promo-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+}
+
+.home-promo-red {
+  background: linear-gradient(135deg, #b91c1c, #dc2626);
+}
+.home-promo-blue {
+  background: linear-gradient(135deg, #0369a1, #0e86c7);
+}
+.home-promo-teal {
+  background: linear-gradient(135deg, #0f766e, #14b8a6);
+}
+.home-promo-orange {
+  background: linear-gradient(135deg, #c2410c, #f97316);
+}
+
+.home-promo-pop {
+  position: absolute;
+  top: -14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+  font-size: 20px;
+}
+
+.home-promo-title {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  padding-right: 40px;
+}
+
+.home-promo-sub {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* ===== 5-1: FLASH SALES ===== */
+.home-flash-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.home-flash-card {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.home-flash-card:hover {
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+  border-color: #cbd5e1;
+}
+
+.home-flash-img-wrap {
+  position: relative;
+  height: 168px;
+  background: linear-gradient(135deg, #0b4f74, #022c43);
+  overflow: hidden;
+}
+
+.home-flash-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.home-flash-img-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(2, 12, 27, 0.85) 0%,
+    rgba(2, 12, 27, 0.12) 55%,
+    rgba(2, 12, 27, 0.28) 100%
+  );
+}
+
+.home-flash-discount {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.home-flash-city {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.home-flash-name {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 9px;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.home-flash-body {
+  padding: 11px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.home-flash-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.home-flash-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-flash-old-price {
+  display: block;
+  font-size: 11.5px;
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
+.home-flash-sale-price {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #e11d48;
+}
+
+.home-flash-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.home-flash-card:hover .home-flash-btn {
+  background: #be123c;
+}
+
+/* ===== 3-2: HOT DEALS ===== */
+.home-hot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.home-hot-card {
+  position: relative;
+  height: 245px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: linear-gradient(135deg, #0b3c5d, #022c43);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.home-hot-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22);
+}
+
+.home-hot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease-out;
+}
+
+.home-hot-card:hover .home-hot-img {
+  transform: scale(1.08);
+}
+
+.home-hot-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(2, 6, 23, 0.88) 0%,
+    rgba(2, 6, 23, 0.35) 50%,
+    rgba(2, 6, 23, 0.18) 100%
+  );
+}
+
+.home-hot-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-hot-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(6px);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.home-hot-fire {
+  font-size: 20px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.home-hot-bottom {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  color: #ffffff;
+}
+
+.home-hot-info {
+  min-width: 0;
+}
+
+.home-hot-name {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.home-hot-rating {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.home-hot-hours {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.88);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.home-hot-cta {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.home-hot-price {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(4px);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-hot-btn {
+  padding: 7px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    transform 0.15s ease;
+}
+
+.home-hot-btn:hover {
+  background: var(--accent-dark);
+  transform: translateY(-1px);
+}
+
+/* ===== THANH TÓM TẮT PLAYER (GIỮA HERO BANNER & 4 PROMO CARDS) ===== */
+.home-player-bar-section {
+  padding: 0 0 22px;
+}
+
+.home-player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: #f0f9ff;
+  border: 1px solid #dbeafe;
+}
+
+.home-pb-activity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.home-pb-date {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #0c4a6e;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1.05;
+}
+
+.home-pb-date strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.home-pb-date span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+}
+
+.home-pb-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.home-pb-match {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.home-pb-meta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.home-pb-meta button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-pb-meta button:hover {
+  text-decoration: underline;
+}
+
+.home-pb-divider {
+  width: 1px;
+  height: 40px;
+  background: #bfdbfe;
+  flex-shrink: 0;
+}
+
+.home-pb-stats {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.home-pb-stat strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.home-pb-stat span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.home-pb-star {
+  color: #f59e0b;
+}
+
+.home-pb-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.home-pb-btn-outline {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.home-pb-btn-outline:hover {
+  border-color: var(--primary);
+  background: #f8fafc;
+}
+
+.home-pb-btn-primary {
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: none;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.home-pb-btn-primary:hover {
+  background: var(--primary-dark);
+}
+
+@media (max-width: 1024px) {
+  .home-player-bar {
+    flex-wrap: wrap;
+  }
+  .home-pb-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-pb-stats {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .home-pb-actions {
+    width: 100%;
+  }
+  .home-pb-btn-outline,
+  .home-pb-btn-primary {
+    flex: 1;
+    text-align: center;
+  }
+}
+
+@media (max-width: 1024px) {
+  .home-promo-grid,
+  .home-hot-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .home-flash-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 230px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+}
+@media (max-width: 768px) {
+  .home-promo-grid,
+  .home-hot-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,4 +1,8 @@
+import { ROLE_SCOPE } from "../constants/enums.js";
 import Account from "../models/account.model.js";
+
+import "../models/role.model.js"; // Chỉ chạy file để tạo model không tạo biến
+import "../models/permission.model.js";
 
 export const requirePermission = (permissionCode) => {
   const normalizedCode = permissionCode.trim().toLowerCase();
@@ -39,7 +43,7 @@ export const requirePermission = (permissionCode) => {
 
       // Kiểm tra roleId tồn tại và scope SYSTEM
       const role = account.roleId;
-      if (!role || role.scope !== "SYSTEM") {
+      if (!role || role.scope !== ROLE_SCOPE.SYSTEM) {
         return res.status(403).json({
           success: false,
           message: "Forbidden: invalid system role",
@@ -49,7 +53,9 @@ export const requirePermission = (permissionCode) => {
       // Kiểm tra cả per tồn tại (tránh null nếu permission bị xóa) lẫn đúng scope SYSTEM
       const hasPermission = role.permissions?.some(
         (perm) =>
-          perm && perm.scope === "SYSTEM" && perm.code === normalizedCode,
+          perm &&
+          perm.scope === ROLE_SCOPE.SYSTEM &&
+          perm.code === normalizedCode,
       );
 
       if (!hasPermission) {
