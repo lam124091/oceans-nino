@@ -2,9 +2,10 @@ import mongoose from "mongoose";
 
 import {
   MATCH_FORMATS,
-  MATCH_SKILL_LEVELS,
   MATCH_STATUSES,
+  SKILL_LEVELS,
 } from "../constants/enums.js";
+import matchParticipantSchema from "./schemas/match-participant.schema.js";
 import resultSchema from "./schemas/match-result.schema.js";
 
 const matchSchema = new mongoose.Schema(
@@ -24,7 +25,7 @@ const matchSchema = new mongoose.Schema(
       ref: "MatchRequest",
       default: null,
     },
-    // Bản chụp (snapshot) tại thời điểm chốt trận
+    // Thể thức thi đấu (5v5, 3v3, 1v1, ...)
     matchFormat: {
       type: String,
       enum: MATCH_FORMATS,
@@ -50,13 +51,18 @@ const matchSchema = new mongoose.Schema(
     },
     skillLevel: {
       type: String,
-      enum: MATCH_SKILL_LEVELS,
+      enum: SKILL_LEVELS,
       default: "AMATEUR",
     },
     status: {
       type: String,
       enum: MATCH_STATUSES,
       default: "SCHEDULED",
+    },
+    // Snapshot điểm danh cá nhân của 2 đội khi Captain gửi kết quả, sau này thành viên rời đội vẫn còn lưu lại điểm danh cũ
+    participants: {
+      type: [matchParticipantSchema],
+      default: [],
     },
     result: {
       type: resultSchema,

@@ -2,12 +2,12 @@ import mongoose from "mongoose";
 
 const scoreSubmissionSchema = new mongoose.Schema(
   {
-    teamAScore: {
+    scoreA: {
       type: Number,
       required: true,
       min: 0,
     },
-    teamBScore: {
+    scoreB: {
       type: Number,
       required: true,
       min: 0,
@@ -20,6 +20,12 @@ const scoreSubmissionSchema = new mongoose.Schema(
     submittedAt: {
       type: Date,
       default: Date.now,
+    },
+    note: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
     },
   },
   { _id: false },

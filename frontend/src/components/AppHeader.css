@@ -1,4 +1,4 @@
-/* ===== HEADER STICKY (3 CỘT: LOGO TRÁI | NAV GIỮA | AUTH PHẢI) ===== */
+/* ===== HEADER (3 CỘT: LOGO TRÁI | NAV GIỮA | AUTH PHẢI) ===== */
 .home-header {
   --primary: #0e86c7;
   --primary-dark: #096ca3;
@@ -9,8 +9,7 @@
   --border-light: #e2e8f0;
   --container-width: 1280px;
 
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 100;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(8px);
@@ -55,15 +54,21 @@
 }
 
 .home-logo-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #022c43, #0e86c7);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #0369a1;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
   flex-shrink: 0;
+}
+
+.home-logo-ball {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.9;
 }
 
 /* Navbar giữa: chỉ 2 thanh dọc trái/phải + nền gradient xanh mờ + gạch dưới active */
@@ -307,6 +312,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.home-menu-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 1.8;
 }
 
 .home-menu-item.is-danger {

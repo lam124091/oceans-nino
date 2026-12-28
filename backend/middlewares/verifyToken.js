@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 
+// Authentication: Xac thuc nguoi dung dang nhap chua/co token hop le hay khong
 const verifyToken = (req, res, next) => {
   // Lấy Cookie chứa JWT token đã đưa về cho Fe lúc signUp/logIn
   const token = req.cookies.token;

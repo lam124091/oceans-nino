@@ -13,12 +13,12 @@ const resultSchema = new mongoose.Schema(
       type: scoreSubmissionSchema,
       default: null,
     },
-    finalTeamAScore: {
+    finalScoreA: {
       type: Number,
       min: 0,
       default: null,
     },
-    finalTeamBScore: {
+    finalScoreB: {
       type: Number,
       min: 0,
       default: null,
@@ -33,6 +33,16 @@ const resultSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Account",
       default: null,
+    },
+    resolvedAt: {
+      type: Date,
+      default: null,
+    },
+    resolutionNote: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
     },
     confirmedAt: {
       type: Date,

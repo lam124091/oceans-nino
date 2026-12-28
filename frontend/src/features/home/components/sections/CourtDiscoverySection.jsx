@@ -6,7 +6,10 @@ export default function CourtDiscoverySection({ onAction }) {
   return (
     <>
       {/* ===== SECTION 4-2: SÂN BÓNG NỔI BẬT ===== */}
-      <section className="home-section" id="featured">
+      <section
+        className="home-section home-featured-section"
+        id="featured"
+      >
         <div className="home-container">
           <div className="home-section-head">
             <div>

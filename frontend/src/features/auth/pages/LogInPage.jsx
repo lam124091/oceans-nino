@@ -17,8 +17,13 @@ const LogInPage = () => {
   const handleLogIn = async (e) => {
     e.preventDefault();
     try {
-      await logIn(email, password);
-      navigate("/");
+      const response = await logIn(email, password);
+      const account = response?.account;
+      // Dựa vào role hệ thống backend trả về để đưa Admin vào đúng khu vực quản trị.
+      const isSystemAdmin =
+        account?.roleId?.scope === "SYSTEM" &&
+        account?.roleId?.code === "ADMIN";
+      navigate(isSystemAdmin ? "/admin" : "/", { replace: true });
     } catch (error) {
       if (
         error.response?.status === 403 &&

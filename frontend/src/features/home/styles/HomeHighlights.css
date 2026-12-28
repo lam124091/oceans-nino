@@ -52,7 +52,28 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
-  font-size: 20px;
+}
+
+.home-promo-icon {
+  width: 25px;
+  height: 25px;
+  stroke-width: 2;
+}
+
+.home-promo-pop.is-basketball {
+  color: #ea580c;
+}
+
+.home-promo-pop.is-shield {
+  color: #0284c7;
+}
+
+.home-promo-pop.is-calendar {
+  color: #0f766e;
+}
+
+.home-promo-pop.is-flame {
+  color: #ea580c;
 }
 
 .home-promo-title {
@@ -279,8 +300,28 @@
 }
 
 .home-hot-fire {
-  font-size: 20px;
+  color: #fb923c;
+  width: 22px;
+  height: 22px;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.home-hot-fire svg {
+  width: 100%;
+  height: 100%;
+}
+
+.home-hot-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.home-hot-title-icon {
+  width: 21px;
+  height: 21px;
+  color: #f97316;
+  stroke-width: 2.2;
 }
 
 .home-hot-bottom {

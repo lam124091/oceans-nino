@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import AppFooter from "../../../components/AppFooter";
 import AppHeader from "../../../components/AppHeader";
+import { useAuthStore } from "../../auth/store/authStore.js";
 import CommunitySection from "../components/sections/CommunitySection";
 import CourtDiscoverySection from "../components/sections/CourtDiscoverySection";
 import DealsSection from "../components/sections/DealsSection";
@@ -17,6 +19,11 @@ export default function HomePage() {
   const [toastMsg, setToastMsg] = useState("");
   const [toastOpen, setToastOpen] = useState(false);
   const toastTimerRef = useRef(null);
+  const navigate = useNavigate();
+  const account = useAuthStore((state) => state.account);
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const logOut = useAuthStore((state) => state.logOut);
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -25,13 +32,34 @@ export default function HomePage() {
     toastTimerRef.current = setTimeout(() => setToastOpen(false), 2400);
   };
 
+  const handleLogout = async () => {
+    try {
+      // Chỉ chuyển về trang đăng nhập sau khi API đã xóa phiên và authStore đã clear user.
+      await logOut();
+      navigate("/log-in", { replace: true });
+    } catch (error) {
+      showToast(
+        error.response?.data?.message || error.message || "Đăng xuất thất bại",
+      );
+    }
+  };
+
   useEffect(() => {
     return () => clearTimeout(toastTimerRef.current);
   }, []);
 
   return (
     <div className="home-page">
-      <AppHeader onAction={showToast} />
+      <AppHeader
+        user={{
+          name: user?.name || "Người chơi",
+          email: account?.email || "",
+          role: account?.roleId?.code === "ADMIN" ? "Admin" : "Player",
+        }}
+        isAuthenticated={isAuthenticated}
+        onLogout={handleLogout}
+        onAction={showToast}
+      />
       <main>
         {/* ===== THANH SEARCH (TRÊN BANNER) + HERO BANNER ===== */}
         <HeroSearchSection onAction={showToast} />

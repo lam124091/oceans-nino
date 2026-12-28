@@ -1,55 +1,36 @@
 import mongoose from "mongoose";
 
-import { ROLE_SCOPE, TEAM_ROLE_CODES } from "../constants/enums.js";
-import Account from "../models/account.model.js";
-import Player from "../models/player.model.js";
 import TeamMember from "../models/team-member.model.js";
-import User from "../models/user.model.js";
-import createServiceError from "../utils/createServiceError.js";
+import * as playerService from "../services/playerService.js";
 
+// Check Team-Scoped RBAC - Có quyền gì trong đội này (nếu đã gia nhập đội - scope: "TEAM")
+// sửa đội (team:update), kick người (team:manage_members), nhường băng đội trưởng (team:transfer_captain), rời đội (team:leave).
 const requireTeamPermission = (permissionCode) => {
-  // Chuẩn hóa một lần lúc khởi tạo route để so sánh permission không phân biệt hoa/thường.
-  const normalizedCode = permissionCode.trim().toLowerCase();
+  const normalizedCode = String(permissionCode || "")
+    .trim()
+    .toLowerCase();
 
   return async (req, res, next) => {
     try {
-      // verifyToken đã giải mã JWT và gắn accountId vào req.
-      if (!req.accountId) {
-        throw createServiceError("Unauthorized: missing account identity", 401);
+      const accountId = req.accountId;
+      if (!accountId) {
+        return res.status(401).json({
+          success: false,
+          message: "Unauthorized: missing account identity",
+        });
       }
 
-      // Middleware này dùng cho route có dạng /teams/:teamId/... để chỉ kiểm tra quyền trong đúng đội.
-      const { teamId } = req.params;
+      const teamId = req.params.teamId || req.body?.teamId;
       if (!teamId || !mongoose.Types.ObjectId.isValid(teamId)) {
-        throw createServiceError("A valid teamId is required", 400);
+        return res.status(400).json({
+          success: false,
+          message: "Invalid or missing teamId",
+        });
       }
 
-      // Chỉ tài khoản đang hoạt động mới được đi tiếp vào các API cần quyền đội.
-      const account = await Account.findById(req.accountId);
-      if (!account) {
-        throw createServiceError("Unauthorized: account not found", 401);
-      }
-      if (account.status !== "active") {
-        throw createServiceError(
-          `Forbidden: account is ${account.status}`,
-          403,
-        );
-      }
+      const playerId = await playerService.getPlayerIdByAccountId(accountId);
 
-      // TeamMember lưu playerId chứ không lưu accountId, nên đi qua User để tìm hồ sơ Player.
-      const user = await User.findOne({ accountId: account._id });
-      const player = user
-        ? await Player.findOne({ userId: user._id })
-        : null;
-      if (!player) {
-        throw createServiceError("Forbidden: player profile not found", 403);
-      }
-
-      // Tìm membership theo cả teamId và playerId, đồng thời nạp role cùng permissions để kiểm tra.
-      const teamMember = await TeamMember.findOne({
-        teamId,
-        playerId: player._id,
-      }).populate({
+      const member = await TeamMember.findOne({ teamId, playerId }).populate({
         path: "roleId",
         populate: {
           path: "permissions",
@@ -57,42 +38,42 @@ const requireTeamPermission = (permissionCode) => {
         },
       });
 
-      // Chặn role sai scope hoặc role hệ thống; quyền ở đây phải thuộc TEAM_CAPTAIN / TEAM_MEMBER.
-      const role = teamMember?.roleId;
-      if (
-        !role ||
-        role.scope !== ROLE_SCOPE.TEAM ||
-        ![TEAM_ROLE_CODES.CAPTAIN, TEAM_ROLE_CODES.MEMBER].includes(role.code)
-      ) {
-        throw createServiceError("Forbidden: team membership required", 403);
+      if (!member) {
+        return res.status(403).json({
+          success: false,
+          message: "Forbidden: you are not a member of this team",
+        });
       }
 
-      // Kiểm tra đúng permission được yêu cầu và bảo đảm permission đó cũng thuộc scope TEAM.
+      const role = member.roleId;
+      if (!role || role.scope !== "TEAM") {
+        return res.status(403).json({
+          success: false,
+          message: "Forbidden: invalid team role",
+        });
+      }
+
       const hasPermission = role.permissions?.some(
-        (permission) =>
-          permission &&
-          permission.scope === ROLE_SCOPE.TEAM &&
-          permission.code === normalizedCode,
+        (perm) => perm && perm.scope === "TEAM" && perm.code === normalizedCode,
       );
+
       if (!hasPermission) {
-        throw createServiceError(
-          `Forbidden: missing team permission "${normalizedCode}"`,
-          403,
-        );
+        return res.status(403).json({
+          success: false,
+          message: `Forbidden: missing team permission "${normalizedCode}"`,
+        });
       }
 
-      // Để controller/service phía sau tái sử dụng dữ liệu đã truy vấn mà không cần truy vấn lại.
-      req.account = account;
-      req.player = player;
-      req.teamMember = teamMember;
-      req.role = role;
+      req.playerId = playerId;
+      req.teamMember = member;
+      req.teamRole = role;
+
       return next();
     } catch (error) {
-      // Service error giữ statusCode/code; lỗi ngoài dự kiến được trả về 500 thay vì giả thành 403.
-      return res.status(error.statusCode || 500).json({
+      const statusCode = error.statusCode || 500;
+      return res.status(statusCode).json({
         success: false,
-        message: error.message,
-        ...(error.code && { code: error.code }),
+        message: error.message || "Internal server error",
       });
     }
   };

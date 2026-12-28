@@ -4,11 +4,18 @@ import dotenv from "dotenv";
 import express from "express"; // const express = require("express"); nếu là CommonJS còn import là ES6 thì dùng import
 
 import connectDB from "./config/db.config.js";
+import adminRoute from "./routes/admin-route.js";
 import authRoutes from "./routes/auth-route.js"; // export default nên import dùng tên gì cũng được
-
+import bookingRoute from "./routes/booking-route.js";
 import courtRoutes from "./routes/court-route.js";
+import matchRoutes from "./routes/match-route.js";
+import paymentRoute from "./routes/payment-route.js";
 import playerRoutes from "./routes/player-route.js";
+import practiceRoutes from "./routes/practice-route.js";
 import promotionRoute from "./routes/promotion-route.js";
+import teamRequestRoutes from "./routes/team-request-route.js";
+import teamRoutes from "./routes/team-route.js";
+import wishlistRoute from "./routes/wishlist-routes.js";
 
 dotenv.config(); // Load biến môi trường .env vào process.env (là một object chứa các biến môi trường của hệ thống)
 
@@ -31,6 +38,14 @@ app.use("/api/auth", authRoutes);
 app.use("/api/players", playerRoutes);
 app.use("/api/courts", courtRoutes);
 app.use("/api/promotions", promotionRoute);
+app.use("/api/bookings", bookingRoute);
+app.use("/api/payments", paymentRoute);
+app.use("/api/teams", teamRoutes);
+app.use("/api/team-requests", teamRequestRoutes);
+app.use("/api/practices", practiceRoutes);
+app.use("/api/matches", matchRoutes);
+app.use("/api/wishlists", wishlistRoute);
+app.use("/api/admin", adminRoute);
 
 // connectDB() xong trước rồi mới mở server lắng nghe req từ client
 connectDB().then(() => {

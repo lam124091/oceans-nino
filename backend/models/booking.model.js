@@ -28,7 +28,7 @@ const bookingSchema = new mongoose.Schema(
       ref: "Practice",
       default: null,
     },
-    // Đặt sân giữ chỗ trước khi kèo MatchRequest chốt thành Match
+    // Đặt sân giữ chỗ trước khi kèo MatchRequest chốt thành Match (chưa có đối thì trỏ vào matchReqId)
     matchRequestId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "MatchRequest",
@@ -93,11 +93,11 @@ const bookingSchema = new mongoose.Schema(
       default: "PENDING_APPROVAL",
       required: true,
     },
-    // Chỉ đặt khi PENDING_PAYMENT (không gắn TTL index để giữ lịch sử)
-    expiresAt: {
-      type: Date,
-      default: null,
-    },
+    // Chỉ đặt khi PENDING_PAYMENT (không gắn TTL index để giữ lịch sử) cron later
+    // expiresAt: {
+    //   type: Date,
+    //   default: null,
+    // },
     // Người duyệt đơn (ref Account để sau này Court Owner dùng chung được)
     approvedBy: {
       type: mongoose.Schema.Types.ObjectId,
@@ -146,103 +146,9 @@ bookingSchema.index({ bookedBy: 1, promotionId: 1, status: 1 });
 bookingSchema.index({ practiceId: 1, status: 1 });
 bookingSchema.index({ matchRequestId: 1, status: 1 });
 bookingSchema.index({ matchId: 1, status: 1 });
-// Cron quét quá hạn PENDING_PAYMENT và cron quét đơn cọc chưa đóng nốt 70% trước startTime 15p
-bookingSchema.index({ status: 1, expiresAt: 1 });
-bookingSchema.index({ status: 1, startTime: 1 });
+// // Cron quét quá hạn PENDING_PAYMENT và cron quét đơn cọc chưa đóng nốt 70% trước startTime 15p
+// bookingSchema.index({ status: 1, expiresAt: 1 });
+// bookingSchema.index({ status: 1, startTime: 1 });
 
 const Booking = mongoose.model("Booking", bookingSchema);
 export default Booking;
-
-// import mongoose from "mongoose";
-
-// const bookingSchema = new mongoose.Schema(
-//   {
-//     courtId: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       ref: "Court",
-//       required: true,
-//     },
-//     bookedBy: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       ref: "Player",
-//       required: true,
-//     },
-//     // Giữ null khi đặt sân lẻ bình thường (hệ thống không tạo Match, không ghi kết quả)
-//     practiceId: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       ref: "Practice",
-//       default: null,
-//     },
-//     matchId: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       ref: "Match",
-//       default: null,
-//     },
-//     startTime: {
-//       type: Date,
-//       required: true,
-//     },
-//     endTime: {
-//       type: Date,
-//       required: true,
-//     },
-//     // Chụp lại đơn giá tại thời điểm đặt để Admin sửa giá sân sau này không làm lệch hóa đơn cũ
-//     pricePerHourSnapshot: {
-//       type: Number,
-//       required: true,
-//       min: 0,
-//     },
-//     totalPrice: {
-//       type: Number,
-//       required: true,
-//       min: 0,
-//     },
-//     paymentMethod: {
-//       type: String,
-//       enum: ["VNPAY", "MOMO", "COD"],
-//       required: true,
-//     },
-//     // PENDING_PAYMENT: đang giữ slot tạm 10-15p chờ bấm xác nhận trên trang VNPay/MoMo giả lập
-//     // CONFIRMED: đã chốt giữ sân (COD chốt ngay; online chốt sau khi Payment = PAID)
-//     // EXPIRED: quá expiresAt mà chưa thanh toán -> tự nhả sân
-//     status: {
-//       type: String,
-//       enum: ["PENDING_PAYMENT", "CONFIRMED", "CANCELLED", "EXPIRED"],
-//       required: true,
-//     },
-//     // Chỉ có giá trị khi status === "PENDING_PAYMENT" (không gắn TTL index để giữ lịch sử)
-//     expiresAt: {
-//       type: Date,
-//       default: null,
-//     },
-//     // Ref Account để dùng chung được cho cả Player tự hủy lẫn Admin hủy sân do sự cố
-//     cancelledBy: {
-//       type: mongoose.Schema.Types.ObjectId,
-//       ref: "Account",
-//       default: null,
-//     },
-//     cancelledAt: {
-//       type: Date,
-//       default: null,
-//     },
-//     cancelReason: {
-//       type: String,
-//       trim: true,
-//       maxlength: 300,
-//       default: "",
-//     },
-//   },
-//   {
-//     timestamps: true,
-//   },
-// );
-
-// // Check trùng khung giờ sân nhanh: status === "CONFIRMED" hoặc ("PENDING_PAYMENT" && expiresAt > now)
-// bookingSchema.index({ courtId: 1, status: 1, startTime: 1, endTime: 1 });
-// // Load lịch sử đặt sân trong menu Avatar của Player
-// bookingSchema.index({ bookedBy: 1, createdAt: -1 });
-// // Quét các đơn PENDING_PAYMENT quá hạn để chuyển sang EXPIRED
-// bookingSchema.index({ status: 1, expiresAt: 1 });
-
-// const Booking = mongoose.model("Booking", bookingSchema);
-// export default Booking;

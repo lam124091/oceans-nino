@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Flame } from "lucide-react";
 
 import { FLASH_DEALS, HOT_DEALS } from "../../data/mockHomeData";
 
@@ -95,7 +96,10 @@ export default function DealsSection({ onAction }) {
         <div className="home-container">
           <div className="home-section-head">
             <div>
-              <h2 className="home-section-title">Hot Deals 🔥</h2>
+              <h2 className="home-section-title home-hot-title">
+                Hot Deals
+                <Flame className="home-hot-title-icon" aria-hidden="true" />
+              </h2>
               <p className="home-section-sub">
                 Khung giờ vàng &amp; sân bóng nổi bật nhất hôm nay
               </p>
@@ -128,7 +132,7 @@ export default function DealsSection({ onAction }) {
                 <div className="home-hot-top">
                   <span className="home-hot-pill">{c.tag}</span>
                   <span className="home-hot-fire" aria-hidden="true">
-                    🔥
+                    <Flame />
                   </span>
                 </div>
                 <div className="home-hot-bottom">

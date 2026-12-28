@@ -4,7 +4,7 @@ import {
   MATCH_FORMATS,
   MATCH_REQUEST_STATUSES,
   MATCH_REQUEST_VISIBILITIES,
-  MATCH_SKILL_LEVELS,
+  SKILL_LEVELS,
 } from "../constants/enums.js";
 
 // Gộp chỉ định đội đối thủ và đăng post tìm đối thủ
@@ -55,7 +55,7 @@ const matchRequestSchema = new mongoose.Schema(
     skillLevel: {
       // cái này giống team level bên team model chưa có
       type: String,
-      enum: MATCH_SKILL_LEVELS,
+      enum: SKILL_LEVELS,
       default: "AMATEUR",
     },
     note: {

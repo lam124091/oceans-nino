@@ -20,11 +20,17 @@ const paymentSchema = new mongoose.Schema(
       default: "FULL",
       required: true,
     },
-    // Số tiền riêng của giao dịch này (khác Booking.totalPrice để hỗ trợ cọc + trả nốt)
+    // Cặp amount + currency (Money pattern)
     amount: {
       type: Number,
       required: true,
       min: 0,
+    },
+    currency: {
+      type: String,
+      enum: ["VND"],
+      default: "VND",
+      required: true,
     },
     method: {
       type: String,
@@ -37,6 +43,7 @@ const paymentSchema = new mongoose.Schema(
       default: "PENDING",
       required: true,
     },
+    // Mã giao dịch giả lập (vd: TXN-VNP-20261228-9K2D) — KHÔNG đặt default: null để tránh lỗi E11000
     transactionRef: {
       type: String,
       trim: true,
@@ -79,8 +86,10 @@ paymentSchema.index(
 );
 // Lấy các lần thanh toán của 1 đơn đặt sân (mới nhất lên đầu)
 paymentSchema.index({ bookingId: 1, createdAt: -1 });
-// Admin đối soát doanh thu & lọc giao dịch
+// Admin lọc giao dịch theo trạng thái
 paymentSchema.index({ status: 1, createdAt: -1 });
+// Admin đối soát doanh thu theo ngày thu tiền thực tế (khớp getRevenueSummary)
+paymentSchema.index({ status: 1, paidAt: -1 });
 
 const Payment = mongoose.model("Payment", paymentSchema);
 export default Payment;
@@ -101,7 +110,7 @@ export default Payment;
 //       ref: "Booking",
 //       required: true,
 //     },
-//     // Lưu trực tiếp playerId để query lịch sử giao dịch ở menu Avatar không phải join qua Booking
+//     // Lưu trực tiếp playerId để query lịch sử giao dịch ở menu Avatar không phải join qua Booking ????
 //     playerId: {
 //       type: mongoose.Schema.Types.ObjectId,
 //       ref: "Player",

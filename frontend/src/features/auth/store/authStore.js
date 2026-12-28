@@ -101,6 +101,7 @@ export const useAuthStore = create((set) => ({
         error: null,
         isLoading: false,
       });
+      return response.data;
     } catch (error) {
       set({
         error: error.response?.data?.message || "Error logging in",

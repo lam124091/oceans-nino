@@ -1,5 +1,11 @@
 import { Route, Routes } from "react-router-dom";
 
+import AdminBookingsPage from "../features/admin/bookings/pages/AdminBookingsPage.jsx";
+import AdminGuard from "../features/admin/components/AdminGuard.jsx";
+import AdminCourtsPage from "../features/admin/courts/pages/AdminCourtsPage.jsx";
+import AdminLayout from "../features/admin/layouts/AdminLayout.jsx";
+import AdminDashboardPage from "../features/admin/pages/AdminDashboardPage.jsx";
+import AdminPlaceholderPage from "../features/admin/pages/AdminPlaceholderPage.jsx";
 // import DashboardPage from "../features/auth/pages/DashboardPage";
 import EmailVerificationPage from "../features/auth/pages/EmailVerificationPage";
 import ForgotPasswordPage from "../features/auth/pages/ForgotPasswordPage";
@@ -32,6 +38,59 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+
+      <Route element={<AdminGuard />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="courts" element={<AdminCourtsPage />} />
+          <Route
+            path="promotions"
+            element={
+              <AdminPlaceholderPage
+                title="Quản lý khuyến mãi"
+                description="Tạo và quản lý mã khuyến mãi."
+                endpoint="GET /api/promotions"
+                iconKey="promotions"
+              />
+            }
+          />
+          <Route path="bookings/:bookingId" element={<AdminBookingsPage />} />
+          <Route path="bookings" element={<AdminBookingsPage />} />
+          <Route
+            path="players"
+            element={
+              <AdminPlaceholderPage
+                title="Quản lý người chơi"
+                description="Tra cứu hồ sơ và trạng thái tài khoản người chơi."
+                endpoint="GET /api/admin/players"
+                iconKey="players"
+              />
+            }
+          />
+          <Route
+            path="teams"
+            element={
+              <AdminPlaceholderPage
+                title="Quản lý đội bóng"
+                description="Theo dõi danh sách đội bóng và thành viên."
+                endpoint="GET /api/admin/teams"
+                iconKey="teams"
+              />
+            }
+          />
+          <Route
+            path="matches"
+            element={
+              <AdminPlaceholderPage
+                title="Quản lý trận đấu"
+                description="Theo dõi kết quả và các trận cần xử lý."
+                endpoint="GET /api/matches"
+                iconKey="matches"
+              />
+            }
+          />
+        </Route>
+      </Route>
 
       <Route
         path="/verify-email"

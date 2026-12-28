@@ -15,7 +15,10 @@ import Role from "../models/role.model.js";
 import User from "../models/user.model.js";
 
 const checkAuth = async (accountId) => {
-  const account = await Account.findById(accountId);
+  const account = await Account.findById(accountId).populate(
+    "roleId",
+    "code scope",
+  );
   if (!account) {
     throw createServiceError("Unauthorized - Account not found", 401);
   }
@@ -135,7 +138,9 @@ const logIn = async (email, rawPassword) => {
     throw createServiceError("Email and password are required", 400);
   }
 
-  const account = await Account.findOne({ email }).select("+password");
+  const account = await Account.findOne({ email })
+    .select("+password")
+    .populate("roleId", "code scope");
   if (!account) {
     throw createServiceError("Invalid email or password", 401);
   }

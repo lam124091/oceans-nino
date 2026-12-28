@@ -1,4 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  Basketball,
+  CalendarDays,
+  ClipboardList,
+  LogOut,
+  Settings,
+  UserRound,
+} from "lucide-react";
 
 import "./AppHeader.css";
 
@@ -64,17 +72,7 @@ export default function AppHeader({
           }}
         >
           <span className="home-logo-icon" aria-hidden="true">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
-            </svg>
+            <Basketball className="home-logo-ball" />
           </span>
           Ocean's Nino
         </a>
@@ -239,21 +237,33 @@ export default function AppHeader({
                   className="home-menu-item"
                   onClick={() => handleAction("Mở trang My Profile")}
                 >
-                  <span className="home-menu-item-left">👤 My Profile</span>
+                  <span className="home-menu-item-left">
+                    <UserRound className="home-menu-icon" aria-hidden="true" />
+                    My Profile
+                  </span>
                 </button>
                 <button
                   type="button"
                   className="home-menu-item"
                   onClick={() => handleAction("Mở trang My Team")}
                 >
-                  <span className="home-menu-item-left">🏀 My Team</span>
+                  <span className="home-menu-item-left">
+                    <Basketball className="home-menu-icon" aria-hidden="true" />
+                    My Team
+                  </span>
                 </button>
                 <button
                   type="button"
                   className="home-menu-item"
                   onClick={() => handleAction("Mở trang My Bookings")}
                 >
-                  <span className="home-menu-item-left">🧾 My Bookings</span>
+                  <span className="home-menu-item-left">
+                    <ClipboardList
+                      className="home-menu-icon"
+                      aria-hidden="true"
+                    />
+                    My Bookings
+                  </span>
                   <span className="home-menu-hint">Gợi ý</span>
                 </button>
                 <button
@@ -261,14 +271,23 @@ export default function AppHeader({
                   className="home-menu-item"
                   onClick={() => handleAction("Mở trang My Matches")}
                 >
-                  <span className="home-menu-item-left">📅 My Matches</span>
+                  <span className="home-menu-item-left">
+                    <CalendarDays
+                      className="home-menu-icon"
+                      aria-hidden="true"
+                    />
+                    My Matches
+                  </span>
                 </button>
                 <button
                   type="button"
                   className="home-menu-item"
                   onClick={() => handleAction("Mở trang Settings")}
                 >
-                  <span className="home-menu-item-left">⚙️ Settings</span>
+                  <span className="home-menu-item-left">
+                    <Settings className="home-menu-icon" aria-hidden="true" />
+                    Settings
+                  </span>
                 </button>
                 <div className="home-popover-sep" />
                 <button
@@ -279,7 +298,10 @@ export default function AppHeader({
                     if (onLogout) onLogout();
                   }}
                 >
-                  <span className="home-menu-item-left">↪ Logout</span>
+                  <span className="home-menu-item-left">
+                    <LogOut className="home-menu-icon" aria-hidden="true" />
+                    Logout
+                  </span>
                 </button>
               </div>
             </div>

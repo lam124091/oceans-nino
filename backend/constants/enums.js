@@ -25,13 +25,15 @@ export const MATCH_FORMATS = ["3x3", "5x5"];
 export const COURT_STATUSES = ["AVAILABLE", "MAINTENANCE", "INACTIVE"];
 
 export const BOOKING_TYPES = ["CASUAL", "PRACTICE", "MATCH"];
-export const BOOKING_STATUSES = [
-  "PENDING_APPROVAL",
-  "PENDING_PAYMENT",
-  "CONFIRMED",
-  "CANCELLED",
-  "EXPIRED",
-];
+// export const BOOKING_STATUSES = [
+//   "PENDING_APPROVAL",
+//   "PENDING_PAYMENT",
+//   "CONFIRMED",
+//   "CANCELLED",
+//   "EXPIRED",
+// ];
+export const BOOKING_STATUSES = ["PENDING_APPROVAL", "CONFIRMED", "CANCELLED"];
+export const ACTIVE_BOOKING_STATUSES = ["PENDING_APPROVAL", "CONFIRMED"];
 export const PAYMENT_TYPES = ["FULL", "DEPOSIT", "REMAINING"];
 export const PAYMENT_METHODS = ["VNPAY", "MOMO", "COD"];
 export const PAYMENT_STATUSES = [
@@ -63,18 +65,13 @@ export const MATCH_REGISTRATION_STATUSES = [
   "NOT_SELECTED",
   "CANCELLED",
 ];
-export const MATCH_SKILL_LEVELS = [
-  "BEGINNER",
-  "AMATEUR",
-  "INTERMEDIATE",
-  "ADVANCED",
-];
+export const SKILL_LEVELS = ["BEGINNER", "AMATEUR", "INTERMEDIATE", "ADVANCED"];
 export const MATCH_STATUSES = [
-  "SCHEDULED",
-  "AWAITING_CONFIRMATION",
-  "COMPLETED",
-  "DISPUTED",
-  "CANCELLED",
+  "SCHEDULED", // Đã chốt trận, chưa diễn ra
+  "AWAITING_CONFIRMATION", // Đã diễn ra, đang chờ đội A hoặc đội B submit kết quả
+  "COMPLETED", // Đã diễn ra, cả 2 đội submit kết quả khớp nhau và admin đã xác nhận
+  "DISPUTED", // Đã diễn ra, 2 đội submit kết quả khác nhau và admin đang xử lý
+  "CANCELLED", // Đã hủy nếu 1 trong 2 đội hủy trận hoặc admin hủy trận hoặc admin xử lý tranh chấp không thành công
 ];
 export const MATCH_REQUEST_VISIBILITIES = ["DIRECT", "PUBLIC"];
 export const MATCH_REQUEST_STATUSES = [

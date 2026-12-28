@@ -4,7 +4,12 @@ import Account from "../models/account.model.js";
 import "../models/role.model.js"; // Chỉ chạy file để tạo model không tạo biến
 import "../models/permission.model.js";
 
-export const requirePermission = (permissionCode) => {
+// Check System RBAC quyền toàn hệ thống (scope: "SYSTEM") - admin - dung cho các phạm vi ngoài đội bóng (không dùng cho team RBAC)
+// ví dụ POST /api/teams (team:create) hay POST /api/courts (court:manage).
+export const requirePermission = (
+  permissionCode,
+  { optional = false, requestProperty } = {},
+) => {
   const normalizedCode = permissionCode.trim().toLowerCase();
 
   return async (req, res, next) => {
@@ -44,6 +49,10 @@ export const requirePermission = (permissionCode) => {
       // Kiểm tra roleId tồn tại và scope SYSTEM
       const role = account.roleId;
       if (!role || role.scope !== ROLE_SCOPE.SYSTEM) {
+        if (optional) {
+          req[requestProperty] = false;
+          return next();
+        }
         return res.status(403).json({
           success: false,
           message: "Forbidden: invalid system role",
@@ -59,6 +68,10 @@ export const requirePermission = (permissionCode) => {
       );
 
       if (!hasPermission) {
+        if (optional) {
+          req[requestProperty] = false;
+          return next();
+        }
         return res.status(403).json({
           success: false,
           message: `Forbidden: missing permission "${normalizedCode}"`,
@@ -68,6 +81,9 @@ export const requirePermission = (permissionCode) => {
       // Gắn sẵn lên req để controller sau tái sử dụng nếu cần
       req.account = account;
       req.role = role;
+      if (optional) {
+        req[requestProperty] = true;
+      }
 
       return next();
     } catch (error) {
@@ -78,5 +94,8 @@ export const requirePermission = (permissionCode) => {
     }
   };
 };
+
+export const optionalRequirePermission = (permissionCode, requestProperty) =>
+  requirePermission(permissionCode, { optional: true, requestProperty });
 
 export default requirePermission;

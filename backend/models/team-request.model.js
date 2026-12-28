@@ -5,6 +5,7 @@ import {
   TEAM_REQUEST_TYPES,
 } from "../constants/enums.js";
 
+// Gộp JOIN_REQUEST và INVITE thành 1 model duy nhất
 const teamRequestSchema = new mongoose.Schema(
   {
     teamId: {
@@ -43,7 +44,7 @@ const teamRequestSchema = new mongoose.Schema(
       enum: TEAM_REQUEST_STATUSES,
       default: "PENDING",
     },
-    // Lưu playerId của người chấp nhận / từ chối / hủy (null nếu hệ thống tự hủy)
+    // Lưu playerId của người chấp nhận / từ chối / hủy
     respondedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Player",

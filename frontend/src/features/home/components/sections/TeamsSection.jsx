@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { Trophy } from "lucide-react";
+
 import {
   RECRUITING_TEAMS,
   TOP_RANKINGS,
@@ -80,13 +82,18 @@ export default function TeamsSection({ onAction }) {
                   >
                     {team.initials}
                   </div>
-                  <span
-                    className={`home-team-badge ${
-                      teamTab === "recruiting" ? "is-recruiting" : "is-top"
-                    }`}
-                  >
-                    {team.badge}
-                  </span>
+                  <div className="home-team-badges">
+                    {team.isRecruiting && (
+                      <span className="home-team-badge is-recruiting">
+                        Đang tuyển
+                      </span>
+                    )}
+                    {team.featuredRank && (
+                      <span className="home-team-badge is-top">
+                        Top #{team.featuredRank}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div>
@@ -121,7 +128,7 @@ export default function TeamsSection({ onAction }) {
             <div className="home-ranking-head">
               <div className="home-ranking-title-wrap">
                 <div className="home-ranking-icon" aria-hidden="true">
-                  🏆
+                  <Trophy className="home-ranking-trophy" />
                 </div>
                 <div>
                   <h2 className="home-ranking-title">

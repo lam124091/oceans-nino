@@ -1,6 +1,15 @@
+import { Basketball, CalendarDays, Flame, ShieldCheck } from "lucide-react";
+
 import { PROMO_ITEMS } from "../../data/mockHomeData";
 
 import "../../styles/HomeHighlights.css";
+
+const PROMO_ICONS = {
+  basketball: Basketball,
+  shield: ShieldCheck,
+  calendar: CalendarDays,
+  flame: Flame,
+};
 
 export default function PlayerPromoSection({ onAction }) {
   return (
@@ -75,17 +84,25 @@ export default function PlayerPromoSection({ onAction }) {
       <section className="home-promo-section">
         <div className="home-container">
           <div className="home-promo-grid">
-            {PROMO_ITEMS.map((promo) => (
-              <div
-                key={promo.title}
-                className={`home-promo-card ${promo.theme}`}
-                onClick={() => onAction(promo.toast)}
-              >
-                <div className="home-promo-pop">{promo.icon}</div>
-                <div className="home-promo-title">{promo.title}</div>
-                <div className="home-promo-sub">{promo.sub}</div>
-              </div>
-            ))}
+            {PROMO_ITEMS.map((promo) => {
+              const PromoIcon = PROMO_ICONS[promo.icon];
+              return (
+                <div
+                  key={promo.title}
+                  className={`home-promo-card ${promo.theme}`}
+                  onClick={() => onAction(promo.toast)}
+                >
+                  <div
+                    className={`home-promo-pop is-${promo.icon}`}
+                    aria-hidden="true"
+                  >
+                    <PromoIcon className="home-promo-icon" />
+                  </div>
+                  <div className="home-promo-title">{promo.title}</div>
+                  <div className="home-promo-sub">{promo.sub}</div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

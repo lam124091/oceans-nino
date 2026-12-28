@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-import { TEAM_STATUSES } from "../constants/enums.js";
+import { SKILL_LEVELS, TEAM_STATUSES } from "../constants/enums.js";
 import addressSchema from "./schemas/address.schema.js";
 import teamStatsSchema from "./schemas/team-stats.schema.js";
 
@@ -21,6 +21,12 @@ const teamSchema = new mongoose.Schema(
       trim: true,
       maxlength: 500,
       default: "",
+    },
+    // Trình độ chung của đội — dùng làm giá trị mặc định khi tạo MatchRequest (không ràng buộc cứng)
+    skillLevel: {
+      type: String,
+      enum: SKILL_LEVELS,
+      default: "AMATEUR",
     },
     // Tái sử dụng Value Object addressSchema (Embed 1-1, không tạo collection riêng)
     area: {

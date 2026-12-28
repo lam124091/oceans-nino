@@ -1,4 +1,8 @@
 /* ===== 4-2: SÂN BÓNG NỔI BẬT ===== */
+.home-featured-section {
+  background: #e6f0f4;
+}
+
 .home-featured-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
