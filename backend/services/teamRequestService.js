@@ -10,6 +10,10 @@ import TeamMember from "../models/team-member.model.js";
 import TeamRequest from "../models/team-request.model.js";
 import Team from "../models/team.model.js";
 import createServiceError from "../utils/createServiceError.js";
+import {
+  getTeamCaptainPlayerId,
+  notifyByPlayerId,
+} from "./notificationService.js";
 import * as playerService from "./playerService.js";
 
 const ACTION_TO_STATUS = {
@@ -104,7 +108,19 @@ const createJoinRequest = async (accountId, teamId, payload = {}) => {
       expiresAt: null,
     });
 
-    // TODO: bắn Notification TEAM_JOIN_REQUEST_RECEIVED cho Captain
+    const captainPlayerId = await getTeamCaptainPlayerId(teamId);
+    if (captainPlayerId) {
+      await notifyByPlayerId({
+        recipientPlayerId: captainPlayerId,
+        actorPlayerId: playerId,
+        type: "TEAM_JOIN_REQUEST_RECEIVED",
+        title: "Có yêu cầu xin vào đội",
+        message: "Một người chơi vừa gửi yêu cầu gia nhập đội của bạn.",
+        targetType: "TEAM_REQUEST",
+        targetId: request._id,
+        actionUrl: `/teams/${teamId}?tab=requests`,
+      });
+    }
 
     return request;
   } catch (error) {

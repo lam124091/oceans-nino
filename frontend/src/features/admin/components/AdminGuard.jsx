@@ -17,10 +17,7 @@ const AdminGuard = () => {
   }
 
   // Chỉ role thuộc scope hệ thống mới được vào khu vực quản trị.
-  if (
-    account.roleId?.scope !== "SYSTEM" ||
-    account.roleId?.code !== "ADMIN"
-  ) {
+  if (account.roleId?.scope !== "SYSTEM" || account.roleId?.code !== "ADMIN") {
     return <Navigate to="/" replace />;
   }
 

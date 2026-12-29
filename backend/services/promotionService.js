@@ -6,6 +6,7 @@ import Player from "../models/player.model.js";
 import Promotion from "../models/promotion.model.js";
 import User from "../models/user.model.js";
 import createServiceError from "../utils/createServiceError.js";
+import * as playerService from "./playerService.js";
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -127,7 +128,7 @@ const validateAndComputePromotion = async ({
 const validatePromotion = async (accountId, payload = {}) => {
   const { code, courtId, startTime, endTime, subTotal } = payload;
   // Lấy playerId (từ accountId) để kiểm tra usageLimitPerUser xem player này đã xài cái Promotion này chưa
-  const playerId = await getPlayerIdByAccountId(accountId);
+  const playerId = await playerService.getPlayerIdByAccountId(accountId);
 
   let computedSubTotal = subTotal;
 

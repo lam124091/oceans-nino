@@ -14,6 +14,7 @@ import Booking from "../models/booking.model.js";
 import Court from "../models/court.model.js";
 import MatchRegistration from "../models/match-registration.model.js";
 import MatchRequest from "../models/match-request.model.js";
+import Match from "../models/match.model.js";
 import TeamMember from "../models/team-member.model.js";
 import Team from "../models/team.model.js";
 import createServiceError from "../utils/createServiceError.js";
@@ -396,15 +397,27 @@ const getTeamMatchRequests = async (
     const [items, total] = await Promise.all([
       MatchRequest.find(filter)
         .populate("courtId", "name region address images pricePerHour")
-        .populate("matchId", "status startTime endTime location matchFormat")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limitNum),
       MatchRequest.countDocuments(filter),
     ]);
+    // Match chỉ lưu tham chiếu tới MatchRequest, nên tra ngược theo các request ID.
+    const matches = await Match.find({
+      matchRequestId: { $in: items.map((item) => item._id) },
+    })
+      .select("matchRequestId status startTime endTime location matchFormat")
+      .lean();
+    const matchByRequestId = new Map(
+      matches.map((match) => [String(match.matchRequestId), match]),
+    );
+
     return {
       direction: dir,
-      items,
+      items: items.map((item) => ({
+        ...item.toObject(),
+        match: matchByRequestId.get(String(item._id)) || null,
+      })),
       pagination: {
         page: pageNum,
         limit: limitNum,
@@ -464,8 +477,7 @@ const getMatchRequestById = async (accountId, requestId) => {
       .populate(
         "courtId",
         "name region address images courtType pricePerHour status",
-      )
-      .populate("matchId", "status startTime endTime location matchFormat"),
+      ),
   ]);
   if (!matchRequest) throw createServiceError("Match request not found", 404);
 
@@ -482,7 +494,7 @@ const getMatchRequestById = async (accountId, requestId) => {
     throw createServiceError("Forbidden: private match invitation", 403);
   }
 
-  const [activeBooking, registrations] = await Promise.all([
+  const [activeBooking, registrations, match] = await Promise.all([
     Booking.findOne({
       matchRequestId: matchRequest._id,
       status: { $in: ACTIVE_BOOKING_STATUSES },
@@ -494,9 +506,12 @@ const getMatchRequestById = async (accountId, requestId) => {
           .populate("teamId", "name logo skillLevel area stats")
           .sort({ createdAt: -1 })
       : null,
+    Match.findOne({ matchRequestId: matchRequest._id })
+      .select("status startTime endTime location matchFormat")
+      .lean(),
   ]);
 
-  return { matchRequest, activeBooking, myRegistration, registrations };
+  return { matchRequest, activeBooking, myRegistration, registrations, match };
 };
 
 export {

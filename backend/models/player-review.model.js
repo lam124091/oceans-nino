@@ -50,7 +50,7 @@ const playerReviewSchema = new mongoose.Schema(
     comment: {
       type: String,
       trim: true,
-      maxlength: 500,
+      maxlength: 1000,
       default: "",
     },
 

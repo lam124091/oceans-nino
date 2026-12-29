@@ -7,10 +7,14 @@ import connectDB from "./config/db.config.js";
 import adminRoute from "./routes/admin-route.js";
 import authRoutes from "./routes/auth-route.js"; // export default nên import dùng tên gì cũng được
 import bookingRoute from "./routes/booking-route.js";
+import courtReviewRoute from "./routes/court-review-route.js";
 import courtRoutes from "./routes/court-route.js";
 import matchRoutes from "./routes/match-route.js";
+import notificationRoutes from "./routes/notification-routes.js";
 import paymentRoute from "./routes/payment-route.js";
+import playerReviewRoute from "./routes/player-review-route.js";
 import playerRoutes from "./routes/player-route.js";
+import postRoutes from "./routes/post-routes.js";
 import practiceRoutes from "./routes/practice-route.js";
 import promotionRoute from "./routes/promotion-route.js";
 import teamRequestRoutes from "./routes/team-request-route.js";
@@ -46,6 +50,10 @@ app.use("/api/practices", practiceRoutes);
 app.use("/api/matches", matchRoutes);
 app.use("/api/wishlists", wishlistRoute);
 app.use("/api/admin", adminRoute);
+app.use("/api/court-reviews", courtReviewRoute);
+app.use("/api/player-reviews", playerReviewRoute);
+app.use("/api/posts", postRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // connectDB() xong trước rồi mới mở server lắng nghe req từ client
 connectDB().then(() => {

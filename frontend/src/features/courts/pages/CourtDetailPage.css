@@ -1,0 +1,122 @@
+.cd-page-shell {
+  --cd-bg: #ffffff;
+  --cd-surface: #f8fafc;
+  --cd-sky-50: #f0f9ff;
+  --cd-sky-100: #e0f2fe;
+  --cd-sky-200: #bae6fd;
+  --cd-primary: #0284c7;
+  --cd-primary-hover: #0369a1;
+  --cd-navy: #0c4a6e;
+  --cd-text: #0f172a;
+  --cd-text-body: #334155;
+  --cd-text-muted: #64748b;
+  --cd-border: #e2e8f0;
+  --cd-border-strong: #cbd5e1;
+  --cd-amber: #f59e0b;
+  --cd-green: #10b981;
+  --cd-danger: #dc2626;
+  --cd-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --cd-shadow-card: 0 12px 32px rgba(12, 74, 110, 0.08);
+
+  width: 100%;
+  min-height: 100vh;
+  background: var(--cd-bg);
+  color: var(--cd-text);
+  box-sizing: border-box;
+}
+
+.cd-page-shell *,
+.cd-page-shell *::before,
+.cd-page-shell *::after {
+  box-sizing: border-box;
+}
+
+.cd-page-shell button,
+.cd-page-shell input,
+.cd-page-shell select {
+  font-family: inherit;
+}
+
+.court-detail-page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+}
+
+.cd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 44px;
+  margin-top: 32px;
+  align-items: start;
+}
+
+.cd-layout__left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cd-layout__right {
+  position: sticky;
+  top: 92px;
+  z-index: 10;
+}
+
+/* Skeleton loading */
+@keyframes cd-shimmer-anim {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.cd-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 800px 100%;
+  animation: cd-shimmer-anim 1.3s infinite linear;
+  border-radius: 14px;
+}
+
+.cd-skel-line {
+  height: 18px;
+  margin-bottom: 14px;
+}
+
+.cd-skel-line.is-sm {
+  width: 280px;
+  height: 14px;
+}
+
+.cd-skel-line.is-lg {
+  width: 55%;
+  height: 36px;
+  margin-bottom: 22px;
+}
+
+.cd-skel-gallery {
+  height: 440px;
+  border-radius: 18px;
+}
+
+.cd-skel-block {
+  height: 460px;
+}
+
+.cd-skel-card {
+  height: 420px;
+}
+
+@media (max-width: 1024px) {
+  .cd-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .cd-layout__right {
+    position: static;
+  }
+}

@@ -12,6 +12,10 @@ import {
   isValidId,
   requireHostCaptain,
 } from "./matchRequestService.js";
+import {
+  getTeamCaptainPlayerId,
+  notifyByPlayerId,
+} from "./notificationService.js";
 import * as playerService from "./playerService.js";
 
 const ACTIVE_REG_STATUSES = ["INVITED", "JOINED", "CONFIRMED"];
@@ -158,8 +162,7 @@ const finalizeMatch = async ({
     throw err;
   }
 
-  // 4. Gắn matchId cho kèo & Booking (1 chiều), chuyển các đơn còn lại sang NOT_SELECTED
-  lockedReq.matchId = match._id;
+  // 4. Cập nhật Booking và chuyển các đơn còn lại sang NOT_SELECTED.
   await Promise.all([
     lockedReq.save(),
     Booking.updateMany(
@@ -196,6 +199,36 @@ const finalizeMatch = async ({
       { $set: { status: "CANCELLED", respondedBy: null, respondedAt: now } },
     );
   }
+
+  const [capA, capB] = await Promise.all([
+    getTeamCaptainPlayerId(teamAId),
+    getTeamCaptainPlayerId(teamBId),
+  ]);
+
+  await Promise.all([
+    capA &&
+      notifyByPlayerId({
+        recipientPlayerId: capA,
+        actorPlayerId,
+        type: "MATCH_CONFIRMED",
+        title: "Kèo đấu đã được chốt",
+        message: `Trận ${match.matchFormat} tại ${match.location} đã được xác nhận.`,
+        targetType: "MATCH",
+        targetId: match._id,
+        actionUrl: `/matches/${match._id}`,
+      }),
+    capB &&
+      notifyByPlayerId({
+        recipientPlayerId: capB,
+        actorPlayerId,
+        type: "MATCH_CONFIRMED",
+        title: "Kèo đấu đã được chốt",
+        message: `Trận ${match.matchFormat} tại ${match.location} đã được xác nhận.`,
+        targetType: "MATCH",
+        targetId: match._id,
+        actionUrl: `/matches/${match._id}`,
+      }),
+  ]);
 
   return { match, matchRequest: lockedReq, registration: confirmedReg };
 };

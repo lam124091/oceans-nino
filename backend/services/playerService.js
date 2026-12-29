@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 import Player from "../models/player.model.js";
+import TeamMember from "../models/team-member.model.js";
 import User from "../models/user.model.js";
 import createServiceError from "../utils/createServiceError.js";
 
@@ -29,7 +30,12 @@ const getMyProfile = async (accountId) => {
     throw createServiceError("Player profile not found", 404);
   }
 
-  return { user, player };
+  // Lấy đội hiện tại để header có thể điều hướng thẳng tới trang chi tiết đội.
+  const membership = await TeamMember.findOne({ playerId: player._id })
+    .select("teamId")
+    .lean();
+
+  return { user, player, membership };
 };
 
 const updateMyProfile = async (accountId, payload = {}) => {

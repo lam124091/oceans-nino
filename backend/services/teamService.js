@@ -8,7 +8,7 @@ import createServiceError from "../utils/createServiceError.js";
 import * as playerService from "./playerService.js";
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
+// trước khi Team.create() / team.save() không gán area: "" (nếu typeof area !== "object" hoặc rỗng thì gán null).
 const getTeamRoleOrThrow = async (code, session = null) => {
   const role = await Role.findOne({ code, scope: "TEAM" }).session(session);
   if (!role) {
@@ -301,21 +301,18 @@ const transferCaptain = async (
   const session = await mongoose.startSession();
   try {
     await session.withTransaction(async () => {
-      const [captainRole, memberRole] = await Promise.all([
-        getTeamRoleOrThrow("TEAM_CAPTAIN", session),
-        getTeamRoleOrThrow("TEAM_MEMBER", session),
-      ]);
+      // MongoDB không hỗ trợ chạy song song nhiều thao tác trên cùng một transaction session.
+      const captainRole = await getTeamRoleOrThrow("TEAM_CAPTAIN", session);
+      const memberRole = await getTeamRoleOrThrow("TEAM_MEMBER", session);
 
-      const [currentCap, nextCap] = await Promise.all([
-        TeamMember.findOne({
-          teamId,
-          playerId: currentCaptainPlayerId,
-        }).session(session),
-        TeamMember.findOne({
-          teamId,
-          playerId: newCaptainPlayerId,
-        }).session(session),
-      ]);
+      const currentCap = await TeamMember.findOne({
+        teamId,
+        playerId: currentCaptainPlayerId,
+      }).session(session);
+      const nextCap = await TeamMember.findOne({
+        teamId,
+        playerId: newCaptainPlayerId,
+      }).session(session);
 
       if (!currentCap) {
         throw createServiceError("Current captain membership not found", 404);
@@ -330,10 +327,8 @@ const transferCaptain = async (
       currentCap.roleId = memberRole._id;
       nextCap.roleId = captainRole._id;
 
-      await Promise.all([
-        currentCap.save({ session }),
-        nextCap.save({ session }),
-      ]);
+      await currentCap.save({ session });
+      await nextCap.save({ session });
     });
 
     return { newCaptainPlayerId };

@@ -7,29 +7,74 @@ import {
   Settings,
   UserRound,
 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+
+import { useAuthStore } from "../features/auth/store/authStore.js";
 
 import "./AppHeader.css";
 
 const NAV_ITEMS = [
-  { key: "home", label: "Trang chủ", href: "#" },
+  { key: "home", label: "Trang chủ", href: "/" },
   { key: "courts", label: "Sân bóng", href: "#featured" },
-  { key: "teams", label: "Đội bóng", href: "#regions" },
+  { key: "teams", label: "Đội bóng", href: "/teams" },
   { key: "matches", label: "Tìm kèo", href: "#hot-deals" },
   { key: "community", label: "Cộng đồng", href: "#flash-sales" },
 ];
 
-export default function AppHeader({
-  user = { name: "cap3", email: "qhq13838@zefvo.com", role: "Player" },
-  isAuthenticated = true,
-  activeNavKey = "home",
-  onLogin,
-  onRegister,
-  onLogout,
-  onAction,
-}) {
-  const [activeKey, setActiveKey] = useState(activeNavKey);
-  const [openPopover, setOpenPopover] = useState(null); // "notif" | "profile" | null
+export default function AppHeader({ activeNavKey, onAction }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const account = useAuthStore((state) => state.account);
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const logOut = useAuthStore((state) => state.logOut);
+
+  const currentUser = user ||
+    account || { name: "Người chơi", email: "", role: "Player" };
+
+  // Tự highlight tab theo URL nếu không truyền activeNavKey
+  const derivedKey =
+    activeNavKey || (location.pathname.startsWith("/teams") ? "teams" : "home");
+
+  const [openPopover, setOpenPopover] = useState(null);
   const [notifCount, setNotifCount] = useState(3);
+  const [teamMembership, setTeamMembership] = useState({
+    identity: "",
+    teamId: "",
+  });
+  const authIdentity = account?.email || user?.email || "";
+  const myTeamId =
+    isAuthenticated && teamMembership.identity === authIdentity
+      ? teamMembership.teamId
+      : "";
+
+  useEffect(() => {
+    if (!isAuthenticated || !authIdentity) return;
+
+    let cancelled = false;
+    fetch("http://localhost:3000/api/players/me", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const tid =
+          data.teamId ||
+          data.team?._id ||
+          data.player?.teamId ||
+          data.membership?.teamId ||
+          data.player?.currentTeamId ||
+          "";
+        setTeamMembership({
+          identity: authIdentity,
+          teamId: tid ? String(tid) : "",
+        });
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authIdentity, isAuthenticated, location.pathname]);
   const headerRef = useRef(null);
 
   useEffect(() => {
@@ -52,23 +97,27 @@ export default function AppHeader({
     if (onAction) onAction(message);
   };
 
+  const handleNavigate = (path) => {
+    setOpenPopover(null);
+    navigate(path);
+  };
+
   const handleClearNotif = () => {
     setNotifCount(0);
     if (onAction) onAction("Đã đánh dấu tất cả thông báo là đã đọc");
   };
 
-  const avatarLetter = user?.name?.charAt(0)?.toUpperCase() || "U";
+  const avatarLetter = currentUser?.name?.charAt(0)?.toUpperCase() || "U";
 
   return (
     <header className="home-header" ref={headerRef}>
       <div className="home-header-inner">
         <a
-          href="#"
+          href="/"
           className="home-logo"
           onClick={(e) => {
             e.preventDefault();
-            setActiveKey("home");
-            handleAction("Đang ở Trang chủ Ocean's Nino");
+            handleNavigate("/");
           }}
         >
           <span className="home-logo-icon" aria-hidden="true">
@@ -82,10 +131,12 @@ export default function AppHeader({
             <a
               key={item.key}
               href={item.href}
-              className={`home-nav-link ${activeKey === item.key ? "is-active" : ""}`}
+              className={`home-nav-link ${derivedKey === item.key ? "is-active" : ""}`}
               onClick={(e) => {
-                if (item.href === "#") e.preventDefault();
-                setActiveKey(item.key);
+                if (item.href === "/" || item.href === "/teams") {
+                  e.preventDefault();
+                  handleNavigate(item.href);
+                }
               }}
             >
               {item.label}
@@ -191,13 +242,13 @@ export default function AppHeader({
                     className="home-profile-name"
                     style={{ display: "block" }}
                   >
-                    {user.name}
+                    {currentUser.name}
                   </span>
                   <span
                     className="home-profile-role"
                     style={{ display: "block" }}
                   >
-                    {user.role}
+                    {currentUser.role}
                   </span>
                 </span>
                 <svg
@@ -226,9 +277,11 @@ export default function AppHeader({
                   </span>
                   <div>
                     <div className="home-profile-name" style={{ fontSize: 14 }}>
-                      {user.name}
+                      {currentUser.name}
                     </div>
-                    <div className="home-popover-email">{user.email}</div>
+                    <div className="home-popover-email">
+                      {currentUser.email}
+                    </div>
                   </div>
                 </div>
                 <div className="home-popover-sep" />
@@ -245,7 +298,9 @@ export default function AppHeader({
                 <button
                   type="button"
                   className="home-menu-item"
-                  onClick={() => handleAction("Mở trang My Team")}
+                  onClick={() =>
+                    handleNavigate(myTeamId ? `/teams/${myTeamId}` : "/teams")
+                  }
                 >
                   <span className="home-menu-item-left">
                     <Basketball className="home-menu-icon" aria-hidden="true" />
@@ -255,73 +310,75 @@ export default function AppHeader({
                 <button
                   type="button"
                   className="home-menu-item"
-                  onClick={() => handleAction("Mở trang My Bookings")}
-                >
-                  <span className="home-menu-item-left">
-                    <ClipboardList
-                      className="home-menu-icon"
-                      aria-hidden="true"
-                    />
-                    My Bookings
-                  </span>
-                  <span className="home-menu-hint">Gợi ý</span>
-                </button>
-                <button
-                  type="button"
-                  className="home-menu-item"
-                  onClick={() => handleAction("Mở trang My Matches")}
+                  onClick={() => handleNavigate("/my-bookings")}
                 >
                   <span className="home-menu-item-left">
                     <CalendarDays
                       className="home-menu-icon"
                       aria-hidden="true"
                     />
-                    My Matches
+                    My Bookings
                   </span>
                 </button>
                 <button
                   type="button"
                   className="home-menu-item"
-                  onClick={() => handleAction("Mở trang Settings")}
+                  onClick={() => handleAction("Mở trang My Requests")}
+                >
+                  <span className="home-menu-item-left">
+                    <ClipboardList
+                      className="home-menu-icon"
+                      aria-hidden="true"
+                    />
+                    My Requests
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="home-menu-item"
+                  onClick={() => handleAction("Mở trang Cài đặt")}
                 >
                   <span className="home-menu-item-left">
                     <Settings className="home-menu-icon" aria-hidden="true" />
-                    Settings
+                    Cài đặt
                   </span>
                 </button>
                 <div className="home-popover-sep" />
                 <button
                   type="button"
                   className="home-menu-item is-danger"
-                  onClick={() => {
+                  onClick={async () => {
                     setOpenPopover(null);
-                    if (onLogout) onLogout();
+                    try {
+                      await logOut();
+                      navigate("/log-in");
+                    } catch (err) {
+                      console.error("Đăng xuất thất bại:", err);
+                      if (onAction) onAction("Đăng xuất thất bại");
+                    }
                   }}
                 >
                   <span className="home-menu-item-left">
                     <LogOut className="home-menu-icon" aria-hidden="true" />
-                    Logout
+                    Đăng xuất
                   </span>
                 </button>
               </div>
             </div>
           </div>
         ) : (
-          <div className="home-auth-guest">
+          <div className="home-header-right">
             <button
               type="button"
-              className="home-city-chip"
-              onClick={() => handleAction("Đổi nhanh khu vực mặc định: TP.HCM")}
+              className="home-btn-ghost"
+              onClick={() => navigate("/log-in")}
             >
-              TP.HCM ▾
-            </button>
-            <button type="button" className="home-btn-login" onClick={onLogin}>
               Đăng nhập
             </button>
             <button
               type="button"
-              className="home-btn-register"
-              onClick={onRegister}
+              className="home-btn-primary"
+              onClick={() => navigate("/sign-up")}
             >
               Đăng ký
             </button>

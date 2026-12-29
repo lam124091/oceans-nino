@@ -1,6 +1,15 @@
+import mongoose from "mongoose";
+
+import Booking from "../models/booking.model.js";
+import CourtReview from "../models/court-review.model.js";
+import Court from "../models/court.model.js";
+import createServiceError from "../utils/createServiceError.js";
+import * as playerService from "./playerService.js";
+
+const isValidId = (id) => Boolean(id && mongoose.Types.ObjectId.isValid(id));
 const round1 = (val) => Math.round(val * 10) / 10;
 
-// Gọi lại hàm này sau khi tạo mới, sửa điểm, hoặc Admin soft-delete 1 review
+// Gọi lại sau khi tạo mới (hoặc sau này khi Admin ẩn/xóa review)
 const recalculateCourtRatingStats = async (courtId) => {
   const [stats] = await CourtReview.aggregate([
     {
@@ -41,68 +50,133 @@ const recalculateCourtRatingStats = async (courtId) => {
   return ratingStats;
 };
 
-const createCourtReview = async ({
-  playerId,
-  bookingId,
-  facility,
-  cleanliness,
-  service,
-  comment = "",
-  media = [],
-}) => {
+// 1. Tạo đánh giá sân từ 1 Booking CONFIRMED đã kết thúc giờ chơi
+const createCourtReview = async (accountId, payload = {}) => {
+  const {
+    bookingId,
+    facility,
+    cleanliness,
+    service,
+    comment = "",
+    media = [],
+  } = payload;
+
+  if (!isValidId(bookingId)) {
+    throw createServiceError("Invalid booking id", 400);
+  }
+
+  const scores = {
+    facility: Number(facility),
+    cleanliness: Number(cleanliness),
+    service: Number(service),
+  };
+  for (const [key, value] of Object.entries(scores)) {
+    if (!Number.isFinite(value) || value < 1 || value > 5) {
+      throw createServiceError(`${key} must be a number between 1 and 5`, 400);
+    }
+  }
+
+  if (!Array.isArray(media)) {
+    throw createServiceError("media must be an array", 400);
+  }
+  if (media.length > 5) {
+    throw createServiceError("Maximum 5 images/videos per review", 400);
+  }
+
+  const playerId = await playerService.getPlayerIdByAccountId(accountId);
   const booking = await Booking.findById(bookingId);
   if (!booking) {
-    const err = new Error("Booking not found");
-    err.statusCode = 404;
-    throw err;
+    throw createServiceError("Booking not found", 404);
   }
 
-  // Chỉ đúng người đặt đơn đó mới được đánh giá
   if (String(booking.bookedBy) !== String(playerId)) {
-    const err = new Error("You can only review your own booking");
-    err.statusCode = 403;
-    throw err;
+    throw createServiceError("You can only review your own booking", 403);
   }
 
-  // Chỉ đơn đã xác nhận và đã kết thúc giờ chơi mới được review
   if (booking.status !== "CONFIRMED") {
-    const err = new Error("Only confirmed bookings can be reviewed");
-    err.statusCode = 400;
-    throw err;
+    throw createServiceError("Only confirmed bookings can be reviewed", 400);
   }
   if (booking.endTime > new Date()) {
-    const err = new Error("You can review only after the booking has ended");
-    err.statusCode = 400;
-    throw err;
-  }
-
-  if (media.length > 5) {
-    const err = new Error("Maximum 5 images/videos per review");
-    err.statusCode = 400;
-    throw err;
+    throw createServiceError(
+      "You can review only after the booking has ended",
+      400,
+    );
   }
 
   try {
-    // Lấy courtId thẳng từ booking (không tin courtId do client gửi lên)
+    // Luôn lấy courtId từ booking (không tin courtId client gửi lên)
     const review = await CourtReview.create({
       courtId: booking.courtId,
       playerId,
       bookingId: booking._id,
-      facility,
-      cleanliness,
-      service,
-      comment,
+      facility: scores.facility,
+      cleanliness: scores.cleanliness,
+      service: scores.service,
+      comment: String(comment ?? "").trim(),
       media,
     });
 
-    await recalculateCourtRatingStats(booking.courtId);
-    return review;
+    const ratingStats = await recalculateCourtRatingStats(booking.courtId);
+    await review.populate({
+      path: "playerId",
+      select: "userId",
+      populate: { path: "userId", select: "name avatar" },
+    });
+
+    return { review, ratingStats };
   } catch (error) {
     if (error.code === 11000) {
-      const err = new Error("This booking has already been reviewed");
-      err.statusCode = 409;
-      throw err;
+      throw createServiceError("This booking has already been reviewed", 409);
+    }
+    if (error.name === "ValidationError") {
+      throw createServiceError(error.message, 400);
     }
     throw error;
   }
 };
+
+// 2. PUBLIC: Danh sách đánh giá của 1 sân (kèm ratingStats & phân trang)
+const getCourtReviews = async (courtId, query = {}) => {
+  if (!isValidId(courtId)) {
+    throw createServiceError("Invalid court id", 400);
+  }
+
+  const court = await Court.findById(courtId)
+    .select("ratingStats status")
+    .lean();
+  if (!court || court.status === "INACTIVE") {
+    throw createServiceError("Court not found", 404);
+  }
+
+  const pageNum = Math.max(1, Number(query.page) || 1);
+  const limitNum = Math.min(50, Math.max(1, Number(query.limit) || 10));
+  const skip = (pageNum - 1) * limitNum;
+
+  const filter = { courtId, status: "ACTIVE" };
+  const [items, total] = await Promise.all([
+    CourtReview.find(filter)
+      .populate({
+        path: "playerId",
+        select: "userId",
+        populate: { path: "userId", select: "name avatar" },
+      })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+      .lean(),
+    CourtReview.countDocuments(filter),
+  ]);
+
+  return {
+    ratingStats: court.ratingStats,
+    items,
+    pagination: {
+      page: pageNum,
+      limit: limitNum,
+      total,
+      totalPages: Math.ceil(total / limitNum),
+    },
+  };
+};
+
+export { recalculateCourtRatingStats, createCourtReview, getCourtReviews };

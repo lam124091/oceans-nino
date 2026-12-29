@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import AdminBookingsPage from "../features/admin/bookings/pages/AdminBookingsPage.jsx";
 import AdminGuard from "../features/admin/components/AdminGuard.jsx";
@@ -12,7 +12,12 @@ import ForgotPasswordPage from "../features/auth/pages/ForgotPasswordPage";
 import LogInPage from "../features/auth/pages/LogInPage";
 import ResetPasswordPage from "../features/auth/pages/ResetPasswordPage";
 import SignUpPage from "../features/auth/pages/SignUpPage";
+import CheckoutPage from "../features/bookings/pages/CheckoutPage";
+import MyBookingsPage from "../features/bookings/pages/MyBookingsPage";
+import CourtDetailPage from "../features/courts/pages/CourtDetailPage";
 import HomePage from "../features/home/pages/HomePage";
+import TeamDetailPage from "../features/teams/pages/TeamDetailPage";
+import TeamsListPage from "../features/teams/pages/TeamsListPage";
 import AuthLayout from "../layouts/AuthLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import RedirectAuthenticatedUser from "./RedirectAuthenticatedUser";
@@ -142,6 +147,34 @@ const AppRoutes = () => {
           </AuthLayout>
         }
       />
+
+      <Route path="/courts/:id" element={<CourtDetailPage />} />
+
+      <Route
+        path="/checkout"
+        element={
+          <ProtectedRoute>
+            <CheckoutPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/my-bookings"
+        element={
+          <ProtectedRoute>
+            <MyBookingsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/bookings"
+        element={<Navigate to="/my-bookings" replace />}
+      />
+
+      <Route path="/teams" element={<TeamsListPage />} />
+      <Route path="/teams/:teamId" element={<TeamDetailPage />} />
     </Routes>
   );
 };

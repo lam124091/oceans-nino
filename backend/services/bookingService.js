@@ -7,6 +7,7 @@ import Court from "../models/court.model.js";
 import Payment from "../models/payment.model.js";
 import Promotion from "../models/promotion.model.js";
 import createServiceError from "../utils/createServiceError.js";
+import { notifyByPlayerId } from "./notificationService.js";
 import * as playerService from "./playerService.js";
 
 const MAX_PLAYERS_BY_COURT_TYPE = {
@@ -309,6 +310,18 @@ const approveBooking = async (adminAccountId, bookingId) => {
     payment.paidAt = new Date();
     await payment.save();
   }
+
+  const codeText = booking.bookingCode ? ` #${booking.bookingCode}` : "";
+  await notifyByPlayerId({
+    recipientPlayerId: booking.bookedBy,
+    actorId: null,
+    type: "BOOKING_APPROVED",
+    title: "Đơn đặt sân đã được duyệt",
+    message: `Đơn đặt sân${codeText} của bạn đã được Admin duyệt và xác nhận.`,
+    targetType: "BOOKING",
+    targetId: booking._id,
+    actionUrl: `/bookings/${booking._id}`,
+  });
 
   return { booking, payment };
 };

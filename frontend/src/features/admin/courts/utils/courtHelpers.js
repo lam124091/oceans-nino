@@ -1,19 +1,13 @@
-export const REGION_LABELS = {
-  NORTH: "Miền Bắc",
-  CENTRAL: "Miền Trung",
-  SOUTH: "Miền Nam",
-};
+// Chứa toàn bộ constants, hàm format và hàm tạo form rỗng
 
-export const ENV_LABELS = {
-  INDOOR: "Trong nhà",
-  OUTDOOR: "Ngoài trời",
-};
-
-export const STATUS_META = {
-  AVAILABLE: { label: "Đang mở", cls: "is-available" },
-  MAINTENANCE: { label: "Bảo trì", cls: "is-maintenance" },
-  INACTIVE: { label: "Đã ngưng", cls: "is-inactive" },
-};
+// Re-export 5 thứ dùng chung để các file Admin cũ không bị lỗi import
+export {
+  REGION_LABELS,
+  ENV_LABELS,
+  STATUS_META,
+  formatVnd,
+  toMinutes,
+} from "../../../../utils/courtShared";
 
 export const STATUS_TABS = [
   { value: "", label: "Đang mở & Bảo trì" },
@@ -39,14 +33,3 @@ export const createEmptyForm = () => ({
   // Tạo mảng ảnh mới mỗi lần reset để các lần chỉnh sửa không dùng chung state.
   images: [{ url: "", publicId: null }],
 });
-
-export const formatVnd = (amount) =>
-  `${Number(amount || 0).toLocaleString("vi-VN")}₫`;
-
-export const toMinutes = (hhmm) => {
-  const [hours, minutes] = String(hhmm || "")
-    .split(":")
-    .map(Number);
-  if (Number.isNaN(hours) || Number.isNaN(minutes)) return -1;
-  return hours * 60 + minutes;
-};
